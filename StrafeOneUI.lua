@@ -374,6 +374,17 @@ local function bindField(parent, key, value, position, size)
 	return control
 end
 
+-- Restore the stock settings icon and center its image in the control.
+local function originalGear(parent)
+ local old=parent:FindFirstChild("Cog")
+ if old then old:Destroy() end
+ return create("ImageLabel",parent,"Cog",{
+  AnchorPoint=Vector2.new(.5,.5), Position=U(.5,0,.5,0), Size=px(14,14),
+  BackgroundTransparency=1, Image="rbxasset://textures/ui/Settings/MenuBarIcons/GameSettingsTab.png",
+  ImageColor3=gray(116), ScaleType=Enum.ScaleType.Fit,
+ })
+end
+
 local function row(parent, state, prefix, spec, y)
 	local key = prefix.."_"..slug(spec.name)
 	local entry = frame(parent, slug(spec.name), px(0, y), U(1, 0, 0, rowHeight))
@@ -384,7 +395,7 @@ local function row(parent, state, prefix, spec, y)
 		gear.AnchorPoint = Vector2.new(1,.5)
 		gear:SetAttribute("Panel", spec.gear)
 		field(gear)
-		smoothIcon(gear,"cog",px(1,1),px(14,14),gray(116),false)
+		originalGear(gear)
 	end
 	if spec.bind then
 		local binding = valueObject(state, key.."_bind", "StringValue", spec.bind)
@@ -788,14 +799,18 @@ if not badge:FindFirstChild("ping") then
 end
 -- Upgrade the editable model as well as a newly built layout.
 window.TitleBar.Size=U(.35,-11,0,44)
-window.Tabs.Position=U(.35,-9,0,4)
-window.Tabs.Size=U(.65,1,0,40)
+-- A dedicated transparent drag strip sits above all tab buttons.
+-- The uppermost 3 pixels remain reserved for edge resizing.
+window.Tabs.Position=U(.35,-9,0,14)
+window.Tabs.Size=U(.65,1,0,30)
+local topDrag=role(button(window,"TopDrag",U(.35,-9,0,3),U(.65,-3,0,11)),"drag")
+topDrag.ZIndex=4
 for index,name in ipairs(tabNames) do
  local tab=window.Tabs[name]
  tab.Position=U((index-1)/5,0,0,0)
  tab.Size=U(1/5,0,1,0)
 end
-for _,pair in ipairs({{window.TitleBar,"rabbit",px(20,6),px(32,29)}, {badge,"rabbit_small",px(10,6),px(18,16)}}) do
+for _,pair in ipairs({{window.TitleBar,"rabbit",px(21,7),px(30,27)}, {badge,"rabbit_small",px(10,6),px(18,16)}}) do
  local old=pair[1]:FindFirstChild("Icon")
  if old then old:Destroy() end
  icon(pair[1],pair[2],pair[3],pair[4],theme.accent,true)
@@ -814,9 +829,7 @@ for _,object in ipairs(window:GetDescendants()) do
   object.Size=px(16,16)
   object.AnchorPoint=Vector2.new(1,.5)
   object.Position=U(1,-2,.5,0)
-  local old=object:FindFirstChild("Cog")
-  if old then old:Destroy() end
-  smoothIcon(object,"cog",px(1,1),px(14,14),gray(116),false)
+  originalGear(object)
  end
 end
 -- Eight independent edge/corner resize handles; only the original grip is visible.
@@ -827,7 +840,7 @@ local grip=window.Resize
 local edges={
  {"ResizeLeft",-1,0,px(0,12),U(0,6,1,-24)},
  {"ResizeRight",1,0,U(1,-6,0,12),U(0,6,1,-24)},
- {"ResizeTop",0,-1,px(12,0),U(1,-24,0,6)},
+ {"ResizeTop",0,-1,px(12,0),U(1,-24,0,3)},
  {"ResizeBottom",0,1,U(0,12,1,-6),U(1,-24,0,6)},
  {"ResizeTopLeft",-1,-1,origin,px(12,12)},
  {"ResizeTopRight",1,-1,U(1,-12,0,0),px(12,12)},
@@ -1558,10 +1571,13 @@ listen(game:GetService("RunService").Heartbeat,function(dt)
   clockElapsed=clockElapsed%1
   if badge.Visible and state.watermark_time.Value then updateClock() end
  end
- if window.Visible then
-  animationElapsed=(animationElapsed+dt)%2.5
-  rabbitLogo.Position=px(20,6+5*math.sin(animationElapsed*2*math.pi/2.5))
- end
+end)
+-- Render-synchronous animation. Fractional scale avoids integer offset truncation.
+listen(game:GetService("RunService").RenderStepped,function(dt)
+ if not window.Visible then return end
+ animationElapsed=(animationElapsed+dt)%3.2
+ local y=7+3*math.sin(animationElapsed*2*math.pi/3.2)
+ rabbitLogo.Position=U(0,21,y/44,0)
 end)
 updateInventory()
 updateProfiles()
