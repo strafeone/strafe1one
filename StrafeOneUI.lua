@@ -1,5 +1,5 @@
--- strafe.one | standalone Roblox client GUI
--- Insert opens the menu. Profiles and controls belong to the local player's UI.
+-- strafe.one menu study for Roblox Studio. All option values belong to this ScreenGui.
+-- The .rbxmx contains the editable layout. This same LocalScript can also build it on its own.
 local U = UDim2.new
 local px = UDim2.fromOffset
 local full = UDim2.fromScale(1, 1)
@@ -19,7 +19,6 @@ local bold = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeig
 local tabNames = {"aimbot", "visual", "misc", "skins", "settings"}
 local windowWidth, windowHeight = 660, 548
 local rowHeight, headingHeight = 28, 23
-local defaultValues = {}
 local watermarkParts = {
 	{name="build", initial="stable", width=50},
 	{name="fps", initial="-- fps", width=66},
@@ -247,7 +246,6 @@ local function panel(parent, name, position, size)
 end
 
 local function valueObject(state, key, class, default)
-	if defaultValues[key] == nil then defaultValues[key] = default end
 	local value = state:FindFirstChild(key)
 	if not value then value = create(class, state, key, {Value = default}) end
 	return value
@@ -633,7 +631,6 @@ local function buildLayout(screen)
 	create("UIScale", surface, "Scale", {Scale=1})
 	local window = panel(surface, "Window", U(.5,-330,.5,-274), px(windowWidth,windowHeight))
 	local drag = role(button(window, "TitleBar", px(5,3), U(1,-440,0,44)), "drag")
-	drag.Modal = true
 	icon(drag, "rabbit", px(20,6), px(32,29), theme.accent, true)
 	local brand = text(drag, "Brand", "strafe.one", px(59,0), U(1,-60,1,0), theme.accent, 17)
 	brand.FontFace = bold
@@ -662,50 +659,49 @@ local function buildLayout(screen)
 	reopen.Visible = false
 end
 
--- Mount in the local player's UI.
-local players = game:GetService("Players")
-local runService = game:GetService("RunService")
-if not runService:IsClient() then return end
-local localPlayer = players.LocalPlayer
-while not localPlayer do
-	players:GetPropertyChangedSignal("LocalPlayer"):Wait()
-	localPlayer = players.LocalPlayer
-end
+-- Standalone client-side mounting (Potassium / executor)
 local inputService = game:GetService("UserInputService")
-local playerGui = localPlayer:WaitForChild("PlayerGui")
-local revision = "client-ui-3"
-local screen, previous
-for _, child in ipairs(playerGui:GetChildren()) do
-	if child.Name == "StrafeOneUI" and child:IsA("ScreenGui") then
-		local desktop = child:FindFirstChild("Desktop")
-		local canvas = desktop and desktop:FindFirstChild("Canvas")
-		if canvas and canvas:FindFirstChild("Window") and canvas:FindFirstChild("Watermark")
-			and canvas:FindFirstChild("Reopen") and child:FindFirstChild("State") then
-			if child:GetAttribute("MenuRevision") == revision and child:GetAttribute("Mounted") then
-				child.Enabled = true
-				canvas.Window.Visible = true
-				canvas.Reopen.Visible = false
-				return
-			elseif child:GetAttribute("Mounted") then
-				previous = child
-			else
-				screen = child
-			end
-		end
-	end
+local players = game:GetService("Players")
+local localPlayer = players.LocalPlayer
+
+assert(localPlayer, "StrafeOneUI: LocalPlayer is unavailable")
+
+local playerGui = localPlayer:FindFirstChildOfClass("PlayerGui")
+    or localPlayer:WaitForChild("PlayerGui", 10)
+
+assert(playerGui, "StrafeOneUI: PlayerGui is unavailable")
+
+local screen = playerGui:FindFirstChild("StrafeOneUI")
+if screen and not screen:IsA("ScreenGui") then
+    screen:Destroy()
+    screen = nil
 end
-screen = screen or create("ScreenGui", nil, "StrafeOneUI")
+
+if not screen then
+    screen = create("ScreenGui", playerGui, "StrafeOneUI")
+end
+
+if screen:GetAttribute("Mounted") then
+    return
+end
+
+screen:SetAttribute("Mounted", true)
 screen.ResetOnSpawn = false
 screen.DisplayOrder = 30
 screen.IgnoreGuiInset = true
-screen.ScreenInsets = Enum.ScreenInsets.None
+pcall(function()
+    screen.ScreenInsets = Enum.ScreenInsets.None
+end)
 screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-if not screen:FindFirstChild("Desktop") then buildLayout(screen) end
+
+if not screen:FindFirstChild("Desktop") then
+    buildLayout(screen)
+end
 
 local state = screen.State
 local stage, surface = screen.Desktop, screen.Desktop.Canvas
 local window, badge = surface.Window, surface.Watermark
--- Earlier layouts used a three-part badge.
+-- A controller pasted into the earlier editable model upgrades its existing UI.
 if not badge:FindFirstChild("ping") then
 	badge:Destroy()
 	badge = buildWatermark(surface, state)
@@ -713,26 +709,12 @@ if not badge:FindFirstChild("ping") then
 	if oldLogo then oldLogo:Destroy() end
 	icon(window.TitleBar, "rabbit", px(20,6), px(32,29), theme.accent, true)
 end
-for _, item in ipairs(state:GetChildren()) do
-	if item:IsA("ValueBase") and defaultValues[item.Name] == nil then defaultValues[item.Name] = item.Value end
-end
-if previous then
-	for _, old in ipairs(previous.State:GetChildren()) do
-		local item = state:FindFirstChild(old.Name)
-		if item and item.ClassName == old.ClassName then
-			item.Value = old.Value
-		elseif not item and (old:IsA("BoolValue") or old:IsA("Color3Value") or old:IsA("NumberValue") or old:IsA("StringValue")) then
-			create(old.ClassName, state, old.Name, {Value=old.Value})
-		end
-	end
-end
 local pages = window.Pages
 local currentTab = "misc"
 local currentSubtab = {visual="enemy", skins="weapons"}
 local popup, dropdown, popupAnchor, dropdownAnchor
 local waitingBind, bindingShield, gesture
 local activeAccent = theme.accent
-local accentFills, accentLabels = {}, {}
 local profileData, selectedProfiles = {}, {"cfg1337", "icy222", "review"}
 local inventory = {
 	"AWP | Graphite","Skeleton Knife | Doppler","M9 Bayonet | Doppler","Sport Gloves | Nocts","Butterfly Knife | Crimson Web",
@@ -801,6 +783,36 @@ local function setSubtab(page, name)
 	end
 end
 
+local function updateBadge()
+	badge.Visible = state.misc_watermark.Value
+	local x = 100
+	for _, spec in ipairs(watermarkParts) do
+		local part = badge[spec.name]
+		part.Visible = state["watermark_"..spec.name].Value
+		if part.Visible then
+			part.Position = px(x,0)
+			x = x + part.Size.X.Offset
+		end
+	end
+	badge.Size = px(x+8,28)
+	surface.Reopen.Visible = not window.Visible and not badge.Visible
+end
+
+local function toggleMenu()
+	closePopup()
+	cancelBinding()
+	window.Visible = not window.Visible
+	updateBadge()
+end
+
+local function setColors()
+	activeAccent = state.misc_custom_menu_accent.Value and state.misc_custom_menu_accent_color_1.Value or theme.accent
+	for _, object in ipairs(surface:GetDescendants()) do
+		if object:GetAttribute("Accent") then object.BackgroundColor3 = activeAccent end
+		if object:GetAttribute("AccentText") then object.TextColor3 = activeAccent end
+	end
+end
+
 local function canvasPoint(position)
 	local p = Vector2.new(position.X, position.Y) - surface.AbsolutePosition
 	return p / surface.Scale.Scale
@@ -815,53 +827,9 @@ local function clampOrigin(x,y,w,h)
 	return px(math.clamp(x, 0, math.max(0,size.X-w)), math.clamp(y, 0, math.max(0,size.Y-h)))
 end
 
-local function placeBadge(rightInset, top)
-	local area = bounds()
-	if area.X < 16 or area.Y < 16 then return end
-	local right = math.clamp(rightInset, 0, math.max(0,area.X-badge.Size.X.Offset))
-	local y = math.clamp(top, 0, math.max(0,area.Y-badge.Size.Y.Offset))
-	badge.Position = U(1,-math.round(right),0,math.round(y))
-end
-
-local function updateBadge()
-	badge.Visible = state.misc_watermark.Value
-	local x = 100
-	for _, spec in ipairs(watermarkParts) do
-		local part = badge[spec.name]
-		part.Visible = state["watermark_"..spec.name].Value
-		if part.Visible then
-			part.Position = px(x,0)
-			x = x + part.Size.X.Offset
-		end
-	end
-	badge.Size = px(x+8,28)
-	placeBadge(-badge.Position.X.Offset, badge.Position.Y.Offset)
-	surface.Reopen.Visible = not window.Visible and not badge.Visible
-end
-
-local function toggleMenu()
-	closePopup()
-	cancelBinding()
-	window.Visible = not window.Visible
-	updateBadge()
-end
-
-local function setColors()
-	local selected = state.misc_custom_menu_accent.Value and state.misc_custom_menu_accent_color_1.Value or theme.accent
-	if selected == activeAccent then return end
-	activeAccent = selected
-	for _, object in ipairs(accentFills) do object.BackgroundColor3 = selected end
-	for _, object in ipairs(accentLabels) do object.TextColor3 = selected end
-	if popup then
-		for _, object in ipairs(popup:GetDescendants()) do
-			if object:GetAttribute("Accent") then object.BackgroundColor3 = selected end
-		end
-	end
-end
-
 local function fitViewport(center)
 	local available = stage.AbsoluteSize
-	if available.X < 16 or available.Y < 16 then return false end
+	if available.X < 16 or available.Y < 16 then return end
 	local old = canvasPoint(window.AbsolutePosition)
 	local scale = math.min(1, math.max(.1,(available.X-10)/windowWidth), math.max(.1,(available.Y-10)/400))
 	surface.Size = px(math.round(available.X/scale), math.round(available.Y/scale))
@@ -872,9 +840,7 @@ local function fitViewport(center)
 	window.Size = px(w,h)
 	if center then window.Position = px(math.round((limit.X-w)/2),math.round((limit.Y-h)/2))
 	else window.Position = clampOrigin(old.X,old.Y,w,h) end
-	placeBadge(-badge.Position.X.Offset, badge.Position.Y.Offset)
 	closePopup()
-	return true
 end
 
 local function placePopup(box, owner)
@@ -996,13 +962,10 @@ local function startGesture(input, move)
 	gesture = {input=input, touch=input.UserInputType == Enum.UserInputType.Touch, move=move}
 end
 
-local hueMemory = {}
 openColor = function(owner)
 	if popupAnchor == owner then closePopup(); return end
-	local key = owner:GetAttribute("Key")
-	local stored = state[key]
+	local stored = state[owner:GetAttribute("Key")]
 	local h,s,v = stored.Value:ToHSV()
-	if s == 0 and hueMemory[key] then h = hueMemory[key] end
 	local target = newPopup(owner,213,166)
 	local sv = frame(target,"SaturationValue",px(9,9),px(168,110),Color3.fromHSV(h,1,1))
 	local wash = frame(sv,"White",origin,full,white)
@@ -1023,18 +986,14 @@ openColor = function(owner)
 	local hex = inputField(target,"Hex",px(9,130),px(121,24))
 	local sample = frame(target,"Sample",px(139,130),px(64,24),stored.Value)
 	rounded(sample,3)
-	local function draw(commit)
+	local function draw()
 		sv.BackgroundColor3 = Color3.fromHSV(h,1,1)
 		marker.Position = U(s,0,1-v,0)
 		hueMarker.Position = U(0,0,h,-1)
 		local result = Color3.fromHSV(h,s,v)
 		sample.BackgroundColor3 = result
 		hex.Text = "#"..result:ToHex():upper()
-		if commit then
-			hueMemory[key] = h
-			stored.Value = result
-			if key == "misc_custom_menu_accent_color_1" then state.misc_custom_menu_accent.Value = true end
-		end
+		stored.Value = result
 	end
 	local function track(control, callback)
 		control.InputBegan:Connect(function(input)
@@ -1044,7 +1003,7 @@ openColor = function(owner)
 				local offset = Vector2.new(pos.X,pos.Y) - control.AbsolutePosition
 				callback(math.clamp(offset.X/math.max(1,control.AbsoluteSize.X),0,1),
 					math.clamp(offset.Y/math.max(1,control.AbsoluteSize.Y),0,1))
-				draw(true)
+				draw()
 			end
 			startGesture(input,move)
 			move(input.Position)
@@ -1053,18 +1012,11 @@ openColor = function(owner)
 	track(svHit,function(x,y) s=x; v=1-y end)
 	track(hueHit,function(_,y) h=y end)
 	hex.FocusLost:Connect(function()
-		local value = hex.Text:match("^%s*#?(%x+)%s*$")
-		if value and #value == 3 then value = value:gsub("%x","%0%0") end
-		if value and #value == 6 then
-			local hueValue, saturation, brightness = Color3.fromHex(value):ToHSV()
-			if saturation > 0 then h = hueValue end
-			s,v = saturation,brightness
-			draw(true)
-		else
-			draw(false)
-		end
+		local value = hex.Text:match("^#?(%x%x%x%x%x%x)$")
+		if value then h,s,v = Color3.fromHex(value):ToHSV() end
+		draw()
 	end)
-	draw(false)
+	draw()
 end
 
 local function isInside(object, point)
@@ -1134,27 +1086,12 @@ updateProfiles = function()
 	list.CanvasSize = px(0,20*#selectedProfiles)
 end
 
-local function captureLayout(sourceWindow, sourceBadge)
-	return {size=sourceWindow.Size, position=sourceWindow.Position, watermark=sourceBadge.Position}
-end
-
-local function restoreLayout(layout)
-	local area = bounds()
-	if area.X < 16 or area.Y < 16 then return end
-	local width = math.min(layout.size.X.Offset, area.X-4)
-	local height = math.min(layout.size.Y.Offset, area.Y-4)
-	window.Size = px(width,height)
-	window.Position = clampOrigin(layout.position.X.Scale*area.X + layout.position.X.Offset,
-		layout.position.Y.Scale*area.Y + layout.position.Y.Offset, width, height)
-	placeBadge(-layout.watermark.X.Offset,layout.watermark.Y.Offset)
-end
-
 local function snapshot()
 	local values = {}
 	for _, item in ipairs(state:GetChildren()) do
 		if item:IsA("ValueBase") then values[item.Name] = item.Value end
 	end
-	return {values=values, layout=captureLayout(window,badge)}
+	return values
 end
 
 local function profileAction(action)
@@ -1163,20 +1100,14 @@ local function profileAction(action)
 	if name == "" then return end
 	local index = table.find(selectedProfiles,name)
 	if action == "save" then
-		manager.ProfileName.Text = name
 		if not index then table.insert(selectedProfiles,name) end
 		profileData[name] = snapshot()
 	elseif action == "load" and profileData[name] then
 		closePopup()
-		local profile = profileData[name]
-		for _, item in ipairs(state:GetChildren()) do
-			if item:IsA("ValueBase") then
-				local value = profile.values[item.Name]
-				if value == nil then value = defaultValues[item.Name] end
-				if value ~= nil then item.Value = value end
-			end
+		for key,value in pairs(profileData[name]) do
+			local item = state:FindFirstChild(key)
+			if item then item.Value = value end
 		end
-		restoreLayout(profile.layout)
 	elseif action == "delete" and index then
 		table.remove(selectedProfiles,index)
 		profileData[name] = nil
@@ -1209,27 +1140,6 @@ local function dragWindow(control, resizing)
 				window.Position = clampOrigin(top.X+d.X,top.Y+d.Y,w,h)
 			end
 		end)
-	end)
-end
-
-local function bindBadge(control)
-	local dragged = false
-	control.InputBegan:Connect(function(input)
-		if not pointerInput(input) then return end
-		dragged = false
-		if not window.Visible then return end
-		local start = canvasPoint(input.Position)
-		local right, top = -badge.Position.X.Offset, badge.Position.Y.Offset
-		startGesture(input,function(pos)
-			local delta = canvasPoint(pos) - start
-			if not dragged and delta.X*delta.X + delta.Y*delta.Y < 16 then return end
-			dragged = true
-			placeBadge(right-delta.X, top+delta.Y)
-		end)
-	end)
-	control.Activated:Connect(function()
-		if not dragged then toggleMenu() end
-		dragged = false
 	end)
 end
 
@@ -1290,7 +1200,7 @@ bindControl = function(control)
 	elseif kind == "drag" or kind == "resize" then
 		dragWindow(control,kind == "resize")
 	elseif kind == "menu" then
-		if control.Parent == badge then bindBadge(control) else control.Activated:Connect(toggleMenu) end
+		control.Activated:Connect(toggleMenu)
 	elseif kind == "profile" then
 		control.Activated:Connect(function() profileAction(key) end)
 	elseif kind == "skinItem" or kind == "finish" then
@@ -1355,8 +1265,6 @@ local function connectScroll(view)
 end
 
 for _, object in ipairs(surface:GetDescendants()) do
-	if object:GetAttribute("Accent") then table.insert(accentFills, object) end
-	if object:GetAttribute("AccentText") then table.insert(accentLabels, object) end
 	if object:GetAttribute("Role") then bindControl(object) end
 	if object:IsA("ScrollingFrame") then connectScroll(object) end
 end
@@ -1371,19 +1279,7 @@ state.misc_custom_menu_accent.Changed:Connect(setColors)
 state.misc_custom_menu_accent_color_1.Changed:Connect(setColors)
 state.misc_watermark.Changed:Connect(updateBadge)
 for _, part in ipairs(watermarkParts) do state["watermark_"..part.name].Changed:Connect(updateBadge) end
-local firstFit = true
-local carriedLayout
-if previous then carriedLayout = captureLayout(previous.Desktop.Canvas.Window, previous.Desktop.Canvas.Watermark) end
-local function viewportChanged()
-	if fitViewport(firstFit) then
-		firstFit = false
-		if carriedLayout then
-			restoreLayout(carriedLayout)
-			carriedLayout = nil
-		end
-	end
-end
-stage:GetPropertyChangedSignal("AbsoluteSize"):Connect(viewportChanged)
+stage:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() fitViewport(false) end)
 
 local globalLinks = {}
 local function listen(signal, callback)
@@ -1413,7 +1309,7 @@ local function startWatermarkReadings()
 	end
 	restart()
 	badge:GetPropertyChangedSignal("Visible"):Connect(restart)
-	listen(runService.PreRender, function(deltaTime)
+	listen(game:GetService("RunService").PreRender, function(deltaTime)
 		if not badge.Visible or deltaTime <= 0 then return end
 		frames = frames + 1
 		elapsed = elapsed + deltaTime
@@ -1471,12 +1367,9 @@ end)
 setTab("misc")
 setColors()
 updateBadge()
+startWatermarkReadings()
 updateInventory()
 updateProfiles()
-screen.Parent = playerGui
-viewportChanged()
-startWatermarkReadings()
 for _, name in ipairs(selectedProfiles) do profileData[name] = snapshot() end
-screen:SetAttribute("MenuRevision",revision)
-screen:SetAttribute("Mounted",true)
-if previous then previous:Destroy() end
+fitViewport(true)
+task.defer(function() if screen.Parent then fitViewport(true) end end)
