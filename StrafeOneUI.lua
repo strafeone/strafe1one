@@ -1,4 +1,4 @@
--- strafe.one menu study for Roblox Studio. Revision V8. All option values belong to this ScreenGui.
+-- strafe.one menu study for Roblox Studio. Revision V9. All option values belong to this ScreenGui.
 -- The .rbxmx contains the editable layout. This same LocalScript can also build it on its own.
 local U = UDim2.new
 local px = UDim2.fromOffset
@@ -2317,11 +2317,11 @@ assert(playerGui, "StrafeOneUI: PlayerGui is unavailable")
 
 -- Always rebuild the standalone visual UI, including any earlier duplicate.
 for _,child in ipairs(playerGui:GetChildren()) do
- if child.Name=="StrafeOneUI" or child.Name=="StrafeOneUI_V8" then child:Destroy() end
+ if child.Name=="StrafeOneUI" or child.Name=="StrafeOneUI_V8" or child.Name=="StrafeOneUI_V9" then child:Destroy() end
 end
-local screen=create("ScreenGui",playerGui,"StrafeOneUI_V8")
+local screen=create("ScreenGui",playerGui,"StrafeOneUI_V9")
 screen:SetAttribute("Mounted", true)
-screen:SetAttribute("Revision", "V8")
+screen:SetAttribute("Revision", "V9")
 screen.ResetOnSpawn = false
 screen.DisplayOrder = 30
 screen.IgnoreGuiInset = true
@@ -2514,8 +2514,13 @@ for _,pageName in ipairs(tabNames) do
   if object:GetAttribute("Role")=="toggle" and object:FindFirstChild("Caption") then
    local k=object:GetAttribute("Key")
    local binding=state:FindFirstChild(k.."_bind")
-   -- All actual option toggles; no demo list and no menu customization controls.
-   if k~="misc_custom_menu_key" and k~="misc_custom_menu_accent" and k~="misc_keybind_list" then
+   -- Only gameplay-themed visual mock options belong in the keybind HUD.
+   -- Exclude the entire settings/skins tabs and the misc "other" UI/HUD group.
+   local isMiscUtility = k=="misc_velocity_indicator" or k=="misc_keybind_indicator"
+    or k=="misc_keystrokes" or k=="misc_keybind_list" or k=="misc_spect_list"
+    or k=="misc_practice" or k=="misc_pixelsurf_helper" or k=="misc_watermark"
+    or k=="misc_force_fps" or k:match("^misc_custom_menu_")~=nil
+   if (pageName=="aimbot" or pageName=="visual" or pageName=="misc") and not isMiscUtility then
     local name=object.Caption.Text
     if name=="enable aimbot" then name="aimbot" elseif name=="enable triggerbot" then name="triggerbot" elseif k=="aim_silent" then name="silent aim" end
     if pageName=="visual" then
@@ -3620,4 +3625,4 @@ task.defer(function() if screen.Parent then fitViewport(true) end end)
 -- Startup diagnostic: verifies the real option controls, not the demo HUD.
 local initialActive=0
 for _,entry in ipairs(visualBinds) do if entry.enabled.Value then initialActive=initialActive+1 end end
-print("[strafe.one V8] clean startup: "..initialActive.." active options; saved configs are not auto-loaded")
+print("[strafe.one V9] clean startup: "..initialActive.." active options; saved configs are not auto-loaded")
