@@ -877,7 +877,7 @@ local function addHandles(window)
 	end
 end
 
-local revision = "client-ui-7"
+local revision = "client-ui-8"
 local function buildLayout(screen)
 	screen:SetAttribute("MenuRevision",revision)
 	local state = create("Folder", screen, "State")
@@ -916,7 +916,7 @@ end
 -- Mount in the local player's UI.
 local players = game:GetService("Players")
 local runService = game:GetService("RunService")
-if not runService:IsClient() then return end
+assert(runService:IsClient(), "StrafeOneUI needs a Roblox client with a local player")
 local localPlayer = players.LocalPlayer
 while not localPlayer do
 	players:GetPropertyChangedSignal("LocalPlayer"):Wait()
@@ -925,37 +925,49 @@ end
 local inputService = game:GetService("UserInputService")
 local playerGui = localPlayer:WaitForChild("PlayerGui")
 local screen, previous
+local retired = {}
 for _, child in ipairs(playerGui:GetChildren()) do
 	if child.Name == "StrafeOneUI" and child:IsA("ScreenGui") then
-		local desktop = child:FindFirstChild("Desktop")
-		local canvas = desktop and desktop:FindFirstChild("Canvas")
-		if canvas and canvas:FindFirstChild("Window") and canvas:FindFirstChild("Watermark")
-			and canvas:FindFirstChild("Reopen") and child:FindFirstChild("State") then
-			if child:GetAttribute("Mounted") then
-				previous = child
-			else
-				screen = child
-			end
+		-- Only the controller included in an editable model owns that layout.
+		-- An interrupted standalone launch can leave a partial, hidden copy.
+		if script and script.Parent == child then
+			screen = child
+		elseif child:GetAttribute("MenuRevision") or (child:FindFirstChild("Desktop") and child:FindFirstChild("State")) then
+			table.insert(retired,child)
+			if child:FindFirstChild("SavedProfiles") then previous = child end
 		end
 	end
 end
 screen = screen or create("ScreenGui", nil, "StrafeOneUI")
 screen.ResetOnSpawn = false
-screen.DisplayOrder = 30
+screen.DisplayOrder = 100
 screen.IgnoreGuiInset = true
 screen.ScreenInsets = Enum.ScreenInsets.None
 screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-if not screen:FindFirstChild("Desktop") then
-	buildLayout(screen)
-elseif screen:GetAttribute("MenuRevision") ~= revision or not screen.Desktop.Canvas.Watermark:FindFirstChild("ping") then
-	screen.Desktop:Destroy()
-	screen.State:Destroy()
+local function hasLayout(root)
+	if root:GetAttribute("MenuRevision") ~= revision or not root:FindFirstChild("State") then return false end
+	local desktop = root:FindFirstChild("Desktop")
+	local canvas = desktop and desktop:FindFirstChild("Canvas")
+	local panel = canvas and canvas:FindFirstChild("Window")
+	local title = panel and panel:FindFirstChild("TitleBar")
+	local watermark = canvas and canvas:FindFirstChild("Watermark")
+	return title and title:FindFirstChild("Icon") and panel:FindFirstChild("Pages")
+		and canvas:FindFirstChild("Scale") and canvas:FindFirstChild("Reopen")
+		and watermark and watermark:FindFirstChild("ping")
+end
+if not hasLayout(screen) then
+	for _, name in ipairs({"Desktop","State"}) do
+		local old = screen:FindFirstChild(name)
+		if old then old:Destroy() end
+	end
 	buildLayout(screen)
 end
 
 local state = screen.State
 local stage, surface = screen.Desktop, screen.Desktop.Canvas
 local window, badge = surface.Window, surface.Watermark
+stage.Visible, surface.Visible, window.Visible = true, true, true
+screen.Enabled = true
 for _, item in ipairs(state:GetChildren()) do
 	if item:IsA("BoolValue") then item.Value = false end
 	if item:IsA("StringValue") and item.Name:match("_bind$") then item.Value = "None" end
@@ -970,7 +982,8 @@ local accentOpacity = 1
 local accentAlphaValue = valueObject(state,"misc_custom_menu_accent_color_1_alpha","NumberValue",255)
 local accentFills, accentLabels = {}, {}
 local profileData, selectedProfiles = {}, {}
-local resetBindings
+local function noop() end
+local resetBindings = noop
 local bindControl, openGear, openColor, openChoices, updateProfiles
 
 local function removeDropdown()
@@ -1871,12 +1884,14 @@ local function listen(signal, callback)
 	globalLinks[#globalLinks+1] = signal:Connect(callback)
 end
 
-local rabbit = window.TitleBar.Icon
-listen(runService.PreRender,function()
-	if not screen.Enabled or not window.Visible then return end
-	local phase = (os.clock()-sessionStarted)*2*math.pi/.72
-	rabbit.Position = U(0,20,(6+5*math.cos(phase))/44,0)
-end)
+local function startLogoMotion()
+	local rabbit = window.TitleBar.Icon
+	listen(runService.PreRender,function()
+		if not screen.Enabled or not window.Visible then return end
+		local phase = (os.clock()-sessionStarted)*2*math.pi/.72
+		rabbit.Position = U(0,20,(6+5*math.cos(phase))/44,0)
+	end)
+end
 
 -- Average frames over the elapsed render time. Only read the local player's
 -- round-trip latency once per interval, converting seconds to milliseconds.
@@ -1932,7 +1947,6 @@ local function startMovementHud()
 	local hud = frame(surface,"MovementHUD",origin,full)
 	hud.ZIndex = 2
 	local scale = create("UIScale",hud,"Scale",{Scale=1})
-	window.ZIndex, badge.ZIndex, surface.Reopen.ZIndex = 3,4,4
 	local function setting(prefix,suffix,kind,initial)
 		return valueObject(state,"misc_"..prefix.."_"..suffix,kind,initial)
 	end
@@ -2239,9 +2253,6 @@ local function startMovementHud()
 	end)
 	return keyChanged,clear,cameraInput,resetBindings
 end
-
-local hudInput, clearHudInput, cameraInput
-hudInput, clearHudInput, cameraInput, resetBindings = startMovementHud()
 
 local function startLocalView(cameraInput)
 	local fields = {}
@@ -2614,7 +2625,7 @@ local function startLocalView(cameraInput)
 	end)
 end
 
-readProfiles()
+local hudInput, clearHudInput, cameraInput = noop, noop, noop
 
 listen(inputService.InputBegan,function(input, processed)
 	local name = inputName(input)
@@ -2653,19 +2664,36 @@ listen(inputService.InputEnded,function(input)
 		gesture = nil
 	end
 end)
-listen(inputService.TextBoxFocused,clearHudInput)
+listen(inputService.TextBoxFocused,function() clearHudInput() end)
 listen(inputService.WindowFocusReleased,function() gesture=nil; cancelBinding(); clearHudInput() end)
 screen.Destroying:Once(function()
 	for _, link in ipairs(globalLinks) do link:Disconnect() end
 end)
 
+-- Show the usable menu first. Optional readouts must not block launch.
+window.ZIndex, badge.ZIndex, surface.Reopen.ZIndex = 3,4,4
 setTab("misc")
 setColors()
 updateBadge()
-updateProfiles()
 screen.Parent = playerGui
 viewportChanged()
-startWatermarkReadings()
 screen:SetAttribute("Mounted",true)
-if previous then previous:Destroy() end
-startLocalView(cameraInput)
+
+local function startOptional(name, callback, ...)
+	local ok, reason = pcall(callback, ...)
+	if not ok then
+		manager.Status.Text = name.." unavailable"
+		warn("[StrafeOneUI] "..name..": "..tostring(reason))
+	end
+end
+startOptional("HUD",function()
+	hudInput, clearHudInput, cameraInput, resetBindings = startMovementHud()
+end)
+startOptional("profiles",function()
+	readProfiles()
+	updateProfiles()
+end)
+for _, old in ipairs(retired) do old:Destroy() end
+startOptional("logo",startLogoMotion)
+startOptional("watermark",startWatermarkReadings)
+startOptional("camera",startLocalView,cameraInput)
