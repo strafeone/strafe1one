@@ -1,5 +1,5 @@
 -- Standalone entry point; execute as a complete chunk in the Roblox client.
-print("[StrafeOneUI] executor-r4 | starting")
+print("[StrafeOneUI] visual-r6 | starting")
 local function startStrafeOne()
 -- strafe.one | standalone client GUI (executor-compatible)
 -- Insert opens the menu. Profiles and controls belong to the local player's UI.
@@ -572,7 +572,7 @@ local function checkbox(parent, key, label, initial, position, size)
 	dot.Visible = initial
 	local caption = text(control, "Caption", label, px(26, 0), U(1, -26, 1, 0), initial and theme.active or theme.muted, 15)
 	caption.TextScaled = false
-	caption.TextSize = 16.5
+	caption.TextSize = 16
 	return control
 end
 
@@ -896,7 +896,7 @@ local function addHandles(window)
 	end
 end
 
-local revision = "client-ui-executor-pixel-5"
+local revision = "client-ui-visual-r6"
 local function buildLayout(screen)
 	screen:SetAttribute("MenuRevision",revision)
 	local state = create("Folder", screen, "State")
@@ -907,7 +907,7 @@ local function buildLayout(screen)
 	local drag = role(button(window,"TitleBar",px(5,3),px(185,44)),"drag")
 	drag.Modal = true
 	icon(drag, "rabbit", px(20,6), px(32,29), theme.accent, true)
-	local brand = text(drag, "Brand", "strafe.one", px(59,0), U(1,-60,1,0), theme.accent, 17)
+	local brand = text(drag, "Brand", "strafe.one r6", px(59,0), U(1,-60,1,0), theme.accent, 15)
 	brand.FontFace = bold
 	brand:SetAttribute("AccentText", true)
 	local tabs = frame(window,"Tabs",px(190,4),U(1,-205,0,40))
@@ -988,6 +988,7 @@ if not hasLayout(screen) then
 end
 -- Mount the actual interface before registering controls or optional HUDs.
 screen.Parent = playerGui
+for _, old in ipairs(retired) do old.Enabled = false end
 print("[StrafeOneUI] layout mounted; binding controls")
 
 local state = screen.State
@@ -1294,7 +1295,7 @@ local function gearFields(owner,inner)
 		width = 248
 		range("length (0 = full)",0,800,200,"length")
 		range("gap",0,120,12)
-		range("thickness",1,12,3)
+		range("thickness",1,12,5)
 		check("center dot",key.."_center_dot")
 		check("outline",key.."_outline")
 		check("fade",key.."_fade")
@@ -1940,7 +1941,7 @@ local function startLogoMotion()
 	local rabbit = window.TitleBar.Icon
 	listen(renderSignal,function()
 		if not screen.Enabled or not window.Visible then return end
-		local phase = (os.clock()-sessionStarted)*2*math.pi/1.35
+		local phase = (os.clock()-sessionStarted)*2*math.pi/1.55
 		rabbit.Position = U(0,20,(6+5*math.cos(phase))/44,0)
 	end)
 end
@@ -2325,7 +2326,7 @@ local function startFixedCrosshair()
 		normal[i] = rect(cross,name)
 		local line = rect(scope,name)
 		local tips = {}
-		for j=1,8 do tips[j]=rect(scope,name.."Tip"..j) end
+		for j=1,12 do tips[j]=rect(scope,name.."Tip"..j) end
 		arms[i]={line=line,tips=tips}
 	end
 	local dot = rect(scope,"Dot")
@@ -2348,7 +2349,8 @@ local function startFixedCrosshair()
 	local dirty=true
 	local function invalidate() dirty=true end
 	local function layout()
-		local w,h=overlay.AbsoluteSize.X,overlay.AbsoluteSize.Y
+		local w,h=math.round(overlay.AbsoluteSize.X),math.round(overlay.AbsoluteSize.Y)
+		if w<1 or h<1 then return end
 		local cx,cy=center(w,h,2)
 		for i,part in ipairs(normal) do segment(part,i,cx,cy,3,7,2) end
 		local t=math.clamp(math.round(setting("thickness")),1,12)
@@ -2361,7 +2363,7 @@ local function startFixedCrosshair()
 			local limit=i<=2 and math.min(cx,w-cx) or math.min(cy,h-cy)
 			local extent=math.max(0,math.floor(limit-inner))
 			local length=len==0 and extent or math.min(len,extent)
-			local taper=math.min(8,length)
+			local taper=math.min(12,length)
 			local main=length-taper
 			arm.line.Visible=main>0
 			segment(arm.line,i,cx,cy,inner+taper,main,t)
@@ -2739,6 +2741,7 @@ updateBadge()
 screen.Parent = playerGui
 viewportChanged()
 screen:SetAttribute("Mounted",true)
+manager.Status.Text = "visual r6"
 print("[StrafeOneUI] GUI mounted | "..revision.." | Insert")
 
 local function startOptional(name, callback, ...)
