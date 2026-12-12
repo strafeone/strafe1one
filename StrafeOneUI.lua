@@ -17,7 +17,7 @@ local theme = {
 }
 local medium = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.SemiBold)
 local bold = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold)
-local tabNames = {"aimbot", "visual", "misc", "skins", "settings"}
+local tabNames = {"aimbot", "visual", "misc", "settings"}
 local windowWidth, windowHeight = 660, 548
 local rowHeight, headingHeight = 28, 23
 local defaultValues = {}
@@ -402,218 +402,6 @@ local iconMasks = {
 		"......................................................",
 		"......................................................",
 		"......................................................"
-	},
-	["pistol"] = {
-		"......................................................",
-		"......................................................",
-		"......................................................",
-		"......................................................",
-		"......................................................",
-		"......................................................",
-		"......................................................",
-		"......................................................",
-		"......................................................",
-		"./1111111111111111111111111111111111111111111111111/..",
-		"/4BDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDB4/.",
-		"/9RWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWS:0.",
-		"/9UYZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZYU:0.",
-		"/9UZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZU:0.",
-		"/9UZZZZZZZZZZZXVVVVVVVVVVVVVVVVVVVVVVVVVVVVVWYZZZZU:0.",
-		"/9UZZZZZZZZZZXL>?@AAAAAAAAAAAAAAAAAAAAAAAA@=FVZZZZU:0.",
-		"/9UZZZZZZZZZZU:101111111111111111111111111105LXZZZU:0.",
-		"/9UZZZZZZZZZZV<211111111111111111111111111116NXZZZU:0.",
-		"/9UZZZZZZZZZZXPDAAAAAAAAAAAAAAAAAAAAAAAAAAABLWZZZZU:0.",
-		"/9UZZZZZZZZZZZYWVVVVVVVVVVVVVVVVVVVVVVVVVVVWXYZZZZU:0.",
-		"/9UZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZU:0.",
-		"/9TYZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZYU:0.",
-		"/6JSVXYZZZZZZZZZZZZZZZZYWUTTTUWYZZYVUTTTTTTTTTTTTTP90.",
-		"./36?IRVXYZZZZZZZZZZZZZWG64448JXZZVA5444444444444430..",
-		".../026>IRYZZZZZZZZZZZZT:/..0;SYZXL4/.................",
-		"....../03>VZZZZZZZZZZZXI2../4KXZYT=0..................",
-		"........1DWZZZZZZZZZZZU<0..0?UZZWI3...................",
-		"........3MXZZZZZZZZZZYO4../5NXZYR90...................",
-		"......./8TZZZZZZZZZZZWD1//2BVZZVC1....................",
-		".......1CWZZZZZZZZZZZV?544;RYZXN5/....................",
-		".......3KXZZZZZZZZZZZYVTTTVYZZU@0.....................",
-		"....../7TZZZZZZZZZZZZZZZZZZZZXK4......................",
-		"......0@VZZZZZZZZZZZYZZZZZZZYR:0......................",
-		"......2GXZZZZZZZZZZXSUUUUUUUP>1.......................",
-		"......4PYZZZZZZZZZYR9999999940/.......................",
-		".....0;UZZZZZZZZZZXG2////////.........................",
-		".....1EWZZZZZZZZZZU<0.................................",
-		".....3NYZZZZZZZZZYN4..................................",
-		"..../9UZZZZZZZZZZVA0..................................",
-		"....1CWZZZZZZZZZYR6/..................................",
-		"....3LWXXXXXXXXXVE1...................................",
-		".../4IMNNNNNNNNNJ6/...................................",
-		"..../233333333332/....................................",
-		"......................................................",
-		"......................................................",
-		"......................................................",
-		"......................................................",
-		"......................................................",
-		"......................................................",
-		"......................................................",
-		"......................................................"
-	},
-	["knife"] = {
-		"......................................................",
-		"......................................................",
-		"......................................................",
-		"...................................//.........///.....",
-		"................................./167444444444584/....",
-		"................................04CSUTTTTTTTTTTTM8/...",
-		"............................../2;KVYZZZZZZZZZZZYWE1...",
-		".............................07FTXZZZZZZZZZZZZZZXI2...",
-		"............................1=QWYZYXVUUUUUUUVWYZXI2...",
-		"...........................1<RYZZYUK=:::::::<HWZXI2...",
-		"..........................09PXZZWO@4000000002BVZXI2...",
-		".........................09OXZYWK71/........0AVZXI2...",
-		"........................09OXZZWH5/..........0AVZXI2...",
-		".......................08MXZZXM6/...........0AVZXI2...",
-		"....................../6KWZZZV<0............0AVZXI2...",
-		"...................../6KWZZZZXL6/...........0AVZXI2...",
-		"..................../6JWZZYWYYWJ6/..........2FWZXI2...",
-		".................../5JWYZXPESYYWK6/......../6QYZWE1...",
-		".............0232//4GVYZXO:3@SYYWK6/.......1AVZZT;0...",
-		".........../1;MRI95FVYZXO;0/2@RYYWJ6/...../5OYZXJ3....",
-		"........../2>RXYWQLVYZYQ:0../1=RYYWK6/....1@VZZT;0....",
-		"........./4CTYZZZYXYZYR=1.....2@SYYWK6/..1:PYZXK3.....",
-		"......../8IUYZZZZZZZYS>1....../2@RYYWJ6/1<OXZYU<0.....",
-		"........3MWYZZZZZZZZWE3/......./1=RYYWK8=QXZZWL3......",
-		"......./9TYZZYWVYZZZYP90.........2@SYYXQSYZYWK8/......",
-		"......./6QYZYSEEWZZZZXN90......../2@RYZYYZYVH6/.......",
-		"........1ASVSBARYZZZZZXN90......../2?VZZZZVH5/........",
-		"......../1:?:9PYZZZZZZZXO90........0;TYZYWK6/.........",
-		"..........002CVZZZZZZZZZXN90......09NXZYVH6/..........",
-		".........../8RYZZZZZZZZZZXN90....09NXZZWH5/...........",
-		"........../3IWZYXYZZZZZZZZXO90..07LWZZWK6/............",
-		"..........1@UYZVKSYZZZZZZZZXN9009LWZZWL8/.............",
-		"........./8QYZXJ6=RYZZZZZZZZXO::NWZZWL70..............",
-		".........2FWZYR:01=SYZZZZZZZZXRPXZZWN90...............",
-		"........0<SYZUA1./2BTYZZZZZZZZYYZZWL90................",
-		"......./6NXZXL4/../2BVZZZZYYZZZZZXM70.................",
-		".......2CVZYT<0....1:PYZZYTRXZZZZV@1..................",
-		"......0;SYZWG3.../2;NXZZYUF<OXZZZYN7/.................",
-		"...../4KXZXO6/../4ARXZZYTF51<RYZZZWF1.................",
-		".....1?UZYT>0..06IUYZZXQ?3//2BWZZZXK2.................",
-		"..../8PYZWH3//2<MWYZYVK91/./8PYZZZVC1.................",
-		"....3IWZYR9//4ESXZZYTE4/../5LWZZZYP8/.................",
-		"...0>TYZXJ517IVYZZWP=2/...1AVYZZYS>1..................",
-		"...0AVZZYUF@OWYZYUJ90.....1EWZZYS@2/..................",
-		".../9QXYZYWVYZZYSA4/......0<SYYUC2/...................",
-		"....0;JUYZZZZYWP=2/........2APQE3/....................",
-		".....04BRXZZYUH80........../1331/.....................",
-		"....../1;NWXRA3/......................................",
-		"........07GJ=2/.......................................",
-		"........./220/........................................",
-		"......................................................"
-	},
-	["glove"] = {
-		"......................................................",
-		"......................................................",
-		"......................................................",
-		"......................./0/............................",
-		"......................17=92/../00.....................",
-		".....................0?RVSF3/18?:2/...................",
-		".....................4PYZYT>3ARVSF3...................",
-		".............../233009UZZZWG;SYZYT=0.///..............",
-		"............../6HRN>16TZZZXIAVZZZWC105951/............",
-		"..............2IVYXQ:5TZZZXI>VZZZWD3=PTQ?1............",
-		"............./7SYZZWD7TZZZXI=UZZZWE:QYZYQ7/...........",
-		"............./7UZZZXG7TZZZXI=UZZZWFBVZZZV?0...........",
-		"..............4TZZZXH7TZZZXI=UZZZWF@VZZZVA0...........",
-		"..............4TZZZXH8TZZZXI=UZZZWF>VZZZVA0...........",
-		".............09UZZZXJ<UZZZXJ@VZZZWG?VZZZWC2/..........",
-		"............0=QYZZZZXVYZZZYURYZZZYQNXZZZXN>2/.........",
-		"............2NXZZZZZZZZZZZZYYZZZZZYXZZZZZXSB1.........",
-		"............4RYZZZZZZZZZZZZZZZZZZZZZZZZZZZYQ8/........",
-		"............3OYZZZZYXXYZZZZXXYZZZZYYZZZZZZZWG3/.......",
-		"............3OYZZZYVJGSYZYVMLUYZYWQPVYZZYZZYT?1.......",
-		".........../3OYZZYUH54@RVTG54BSVTG65BSVUQXZZYS;0......",
-		"........./125OYZYSB7325<C?6325<C>6325=C><QYZZWE1......",
-		"........05AHDSYZYUKIIIJJLKJIIJJLKJIIJKLKKSYZZWF2......",
-		"....../3;LUXWYZZZYXXXXXXXXXXXXXXXXXXXXXXXYZZZVA0......",
-		"...../8JTXZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZV?0......",
-		".....2JWZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZV=0......",
-		"..../7TYZZYXYZZZZZZYXXXXXWWVVVVVUUUUUTTTUXZZZU:/......",
-		"....1CWZZYRJTXZZZZYTMHGGGFBAAA@=::::74447LXZZU9/......",
-		"....4PYZZV>4<NWZZYU@422221100000000//../3MXZZU6/......",
-		".../8TYZZU8/08KVYWK4/...................3NXZZT4.......",
-		"....3NXZZVB1/06GQJ80....................3RYZYR4.......",
-		"....0>TZZYQ<2//232/.....................4TZZXN3.......",
-		".....3HXZZXR@2/.........................5TZZXM3.......",
-		".....09SYZZYS@2/......................./9UZZXK2.......",
-		"......2DTYZZYS@3/......................0?VZZXK2.......",
-		"....../3@RYZZYTF4/.....................2IXZZU@0.......",
-		"......./2=RYZZYUD3/.................../7SZZXM4/.......",
-		".........1>RYZZYUE5/................./4FWZZV@0........",
-		"........./1;OXZZYVK920............../3FVYZYR6/........",
-		"...........09OXZZZXSH;433333333333334@TYZZWJ2.........",
-		"............0:NWZZZYXUROOOOOOOOOOOOOPUYZZXO;0.........",
-		".............07LWZZZZZYYYYYYYYYYYYYYYYZZXO:1..........",
-		"..............08LTWYZZZZZZZZZZZZZZZZZZZYR<1...........",
-		".............../39COUXXXXXXXXXXXXXXXXXWR>1............",
-		"................./14>JNNNNNNNNNNNNNNNMH:1/............",
-		".................../02333333333333333220..............",
-		"......................................................",
-		"......................................................",
-		"......................................................",
-		"......................................................",
-		"......................................................"
-	},
-	["agent"] = {
-		"......................................................",
-		"......................../12210........................",
-		"....................../29EMMG<3/......................",
-		"...................../3CSWXXWTH5/.....................",
-		".....................2DUYZZZZYVH3.....................",
-		"..................../9SYZZZZZZYU?0....................",
-		"....................1DWZZZZZZZZXK2....................",
-		"....................2LXZZZZZZZZZR4....................",
-		"....................3MXZZZZZZZZZS4....................",
-		"....................2GWZZZZZZZZYN3....................",
-		"....................0<TYZZZZZZZVC1....................",
-		".....................3IWZZZZZZXM5/....................",
-		"...................../8MVXZZYWP;0.....................",
-		"......................06DNUUPF91/.....................",
-		"..................../27:=?@@?=;930....................",
-		"................../29ISUVVVVVVUTL<3/..................",
-		"................/17ESXYZZZZZZZZZXTH92/................",
-		".............../4BRWYZZZZZZZZZZZZYXSF6/...............",
-		"...............2EUYZZZZZZZZZZZZZZZZYVJ4/..............",
-		"..............0<TYZZZZZZZZZZZZZZZZZZYUA1..............",
-		"..............3KXZZZZZZZZZZZZZZZZZZZZYP6/.............",
-		".............0=UZZZZZZZZZZZZZZZZZZZZZZVC1.............",
-		".............4LXZZZYZZZZZZZZZZZZZZYZZZYQ6/............",
-		"............0>UZZZYVYZZZZZZZZZZZZYVYZZZVC1............",
-		"............4MXZZZWKWZZZZZZZZZZZZWKVZZZYQ6/...........",
-		"...........0>UZZZXO@VZZZZZZZZZZZZVCLXZZZWD1...........",
-		"........../4NXZZZU>;UZZZZZZZZZZZZV@:RYZZYR8/..........",
-		"..........1AVZZZXK5:UZZZZZZZZZZZZV?4EWZZZWF2..........",
-		"........./6QYZZZT<1:UZZZZZZZZZZZZV?17RYZZYT;0.........",
-		".........0=VZZZXK30=VZZZZZZZZZZZZWC12FWZZZWC1.........",
-		".........0;UYZZVB10>VZZZZZZZZZZZZWD10<UYZZVA1.........",
-		"..........4LVXWN7//:UZZZZZZZZZZZZWD1/4LVXWN7/.........",
-		"........../5DLF80./9UZZZZZYYYZZZZWD1./5DLF80..........",
-		".........../121/../9UZZZZYQOWZZZZWD1../121/...........",
-		"................../9UZZZZV>8PYZZZWD1..................",
-		"................../9UZZZZU;4OYZZZWD1..................",
-		"................../9UZZZZU;4OYZZZWD1..................",
-		"................../9UZZZZU;4OYZZZWD1..................",
-		"................../9UZZZZU;4OYZZZWD1..................",
-		"................../9UZZZZU;4OYZZZWD1..................",
-		"................../9UZZZZU;4OYZZZWD1..................",
-		"................../9UZZZZU;4OYZZZWD1..................",
-		"................../9UZZZZU;4OYZZZWD1..................",
-		"................../:UZZZZU;4OYZZZWD1..................",
-		"..................0;VZZZZU;5QYZZZWD1..................",
-		"..................0>VZZZZU:5SYZZZWC1..................",
-		"................../9SYZZYQ63MXZZYU>0..................",
-		"...................2ETXXTC10>SXXVJ3...................",
-		".................../3?KK?2/.1<ILA5/...................",
-		"..................../0220/...0221/....................",
-		"......................................................"
 	}
 }
 
@@ -806,16 +594,18 @@ local function row(parent, state, prefix, spec, y)
 		bindField(entry, binding.Name, binding.Value, U(1, -lane, .5, -8), px(61, 16))
 	end
 	if spec.colors then
+		local swatchWidth = spec.gear == "reticle" and 20 or 30
 		for index = #spec.colors, 1, -1 do
 			local color = valueObject(state, key.."_color_"..index, "Color3Value", spec.colors[index])
-			lane = lane + 30
-			local swatch = role(button(entry, "Color"..index, U(1, -lane, .5, -7), px(30, 15)), "color", color.Name)
+			lane = lane + swatchWidth
+			local swatch = role(button(entry, "Color"..index, U(1, -lane, .5, -7), px(swatchWidth, 15)), "color", color.Name)
 			field(swatch, color.Value)
 			lane = lane + 7
 		end
 	end
 	local reserved = (spec.colors or spec.bind or spec.gear) and (lane + 4) or 0
-	checkbox(entry, key, spec.name, initial, px(10, 0), U(1, -10-reserved, 1, 0))
+	local toggle = checkbox(entry, key, spec.name, initial, px(10, 0), U(1, -10-reserved, 1, 0))
+	if spec.gear == "reticle" then toggle.Caption.TextSize = 14 end
 	return y + rowHeight
 end
 
@@ -980,14 +770,16 @@ local function buildVisual(page, state)
 			column(sub, state, "Right", 2, right)
 		else
 			column(sub,state,"Left",1,{
-				group("camera",prefix,{option("force crosshair"),option("camera fov",{gear="fov"}),
-					option("scope fov",{gear="fov"}),option("thirdperson",{bind=true,gear="thirdperson"}),
-					option("custom scope",{colors={white,white}})}),
-				group("viewmodel",prefix,{option("viewmodel position",{gear="axes"}),option("viewmodel rotation",{gear="axes"}),
-					option("viewmodel fov",{gear="fov"}),option("aspect ratio",{gear="aspect"})}),
+				group("camera",prefix,{
+					option("force crosshair",{colors={white},gear="reticle"}),
+					option("camera fov",{gear="fov"}),
+					option("thirdperson",{bind=true,gear="thirdperson"}),
+					option("custom scope",{colors={white,white},gear="reticle"}),
+				}),
+				group("viewmodel",prefix,{option("aspect ratio",{gear="aspect"})}),
 			})
 			local groups = {}
-			for _, title in ipairs({"local player chams","viewmodel chams","weapon chams"}) do
+			for _, title in ipairs({"local player chams","weapon chams"}) do
 				table.insert(groups,group(title,prefix.."_"..slug(title),{option("enable chams",{colors={white,white},gear="material"})}))
 			end
 			column(sub,state,"Right",2,groups)
@@ -1015,24 +807,6 @@ local function buildAim(page, state)
 	})
 end
 
-local catalogue = {
-	weapons = {"Desert Eagle","Dual Berettas","Five-SeveN","Glock-18","AK-47","AUG","AWP","FAMAS","G3SG1",
-		"Galil AR","M249","M4A4","MAC-10","P90","MP5-SD","UMP-45","XM1014","PP-Bizon","MAG-7","Negev",
-		"Sawed-Off","Tec-9","P2000","MP7","MP9","Nova","P250","SCAR-20","SG 553","SSG 08","M4A1-S","USP-S"},
-	knives = {"Bayonet","Classic Knife","Flip Knife","Gut Knife","Karambit","M9 Bayonet","Huntsman Knife",
-		"Falchion Knife","Bowie Knife","Butterfly Knife","Shadow Daggers","Paracord Knife","Survival Knife",
-		"Ursus Knife","Navaja Knife","Nomad Knife","Stiletto Knife","Talon Knife","Skeleton Knife"},
-	gloves = {"Bloodhound Gloves","Sport Gloves","Driver Gloves","Hand Wraps","Moto Gloves","Specialist Gloves",
-		"Hydra Gloves","Broken Fang Gloves"},
-	agents = {"Phoenix","Elite Crew","SAS","FBI","SEAL Team 6"},
-}
-local finishLists = {
-	weapons={"none","Graphite","Redline","Fade","Asiimov","Printstream","Case Hardened"},
-	knives={"none","Forest DDPAT","Crimson Web","Fade","Night","Blue Steel","Stained","Case Hardened",
-		"Slaughter","Safari Mesh","Boreal Forest","Doppler"},
-	gloves={"none","Nocts","Vice","Pandora's Box","Hedge Maze","Crimson Weave"}, agents={"original"},
-}
-
 local function inputField(parent, name, position, size)
 	local input = text(parent, name, "", position, size, theme.active, 13, "TextBox")
 	input.BackgroundColor3 = theme.field
@@ -1049,50 +823,6 @@ local function smallButton(parent, name, caption, position, size)
 	item.TextSize = 13
 	item.TextXAlignment = Enum.TextXAlignment.Center
 	return item
-end
-
-local function itemList(parent, options, position, size, stripe, kind)
-	local list = scroll(parent, "List", position, size)
-	for index, caption in ipairs(options) do
-		local item = role(button(list, "Item"..index, px(0, (index-1)*20), U(1, -8, 0, 20)), kind, caption)
-		item:SetAttribute("Order", index)
-		item.BackgroundColor3 = theme.field
-		frame(item, "Stripe", px(0, 1), U(0, 2, 1, -2), stripe)
-		text(item, "Caption", caption, px(7, 0), U(1, -10, 1, 0), theme.normal, 13)
-	end
-	list.CanvasSize = px(0, #options*20)
-	return list
-end
-
-local function buildSkins(page, state)
-	local names = {"weapons","knives","gloves","agents","inventory"}
-	local pages = sidebar(page, names, {"pistol","knife","glove","agent"})
-	for index, name in ipairs(names) do
-		local sub = frame(pages, name, origin, full)
-		sub.Visible = index == 1
-		if name == "inventory" then
-			heading(sub, "inventory", 0)
-			scroll(sub, "List", px(5, 31), U(1, -10, 1, -31))
-		else
-			local left = frame(sub, "Items", origin, U(.42, -5, 1, 0))
-			local right = frame(sub, "Options", U(.42, 5, 0, 0), U(.58, -5, 1, 0))
-			heading(left, "items", 0)
-			inputField(left, "Search", px(4, 37), U(1, -9, 0, 21))
-			local stripe = name == "weapons" and theme.accent or Color3.fromRGB(194, 82, 85)
-			itemList(left, catalogue[name], px(4, 66), U(1, -6, 1, -113), stripe, "skinItem")
-			text(left, "Selection", "", px(5, 0), U(1,-8,0,36), theme.normal, 12).Position = U(0,5,1,-42)
-			heading(right, "skin options", 0)
-			text(right, "Hint", "select a weapon on the left", px(7, 64), U(1,-12,0,18), theme.muted, 12)
-			local edits = frame(right, "Editor", px(0, 30), U(1, 0, 1, -30))
-			edits.Visible = false
-			inputField(edits, "Search", px(4, 7), U(1, -9, 0, 21))
-			itemList(edits, finishLists[name], px(4, 36), U(1, -6, 1, -176), stripe, "finish")
-			local bottom = frame(edits, "Details", U(0, 0, 1, -132), U(1, 0, 0, 132))
-			slider(bottom, state, "skins_"..name.."_wear", "wear", 0, 1, 0, 0)
-			slider(bottom, state, "skins_"..name.."_seed", "seed", 0, 1000, 0, 50)
-			role(smallButton(bottom, "Add", "add to inventory", px(5,106), px(118,21)), "inventoryAdd", name)
-		end
-	end
 end
 
 local function buildSettings(page)
@@ -1147,7 +877,7 @@ local function addHandles(window)
 	end
 end
 
-local revision = "client-ui-6"
+local revision = "client-ui-7"
 local function buildLayout(screen)
 	screen:SetAttribute("MenuRevision",revision)
 	local state = create("Folder", screen, "State")
@@ -1155,22 +885,23 @@ local function buildLayout(screen)
 	local surface = frame(stage, "Canvas", origin, full)
 	create("UIScale", surface, "Scale", {Scale=1})
 	local window = panel(surface, "Window", U(.5,-330,.5,-274), px(windowWidth,windowHeight))
-	local drag = role(button(window, "TitleBar", px(5,3), U(1,-440,0,44)), "drag")
+	local drag = role(button(window,"TitleBar",px(5,3),px(185,44)),"drag")
 	drag.Modal = true
 	icon(drag, "rabbit", px(20,6), px(32,29), theme.accent, true)
 	local brand = text(drag, "Brand", "strafe.one", px(59,0), U(1,-60,1,0), theme.accent, 17)
 	brand.FontFace = bold
 	brand:SetAttribute("AccentText", true)
-	local tabs = frame(window, "Tabs", U(1,-438,0,4), px(430,40))
+	local tabs = frame(window,"Tabs",px(190,4),U(1,-205,0,40))
+	local tabWidth = 1/#tabNames
 	for index, name in ipairs(tabNames) do
-		local item = role(button(tabs, name, px((index-1)*86,0),px(86,40)), "tab", name)
+		local item = role(button(tabs,name,U((index-1)*tabWidth,0,0,0),U(tabWidth,0,1,0)),"tab",name)
 		item.Text = name
 		item.TextXAlignment = Enum.TextXAlignment.Center
 		item.TextColor3 = name == "misc" and theme.active or theme.muted
 		underline(item, name == "misc")
 	end
 	local pages = frame(window, "Pages", px(15,49), U(1,-30,1,-61))
-	local builders = {misc=buildMisc, visual=buildVisual, aimbot=buildAim, skins=buildSkins, settings=buildSettings}
+	local builders = {misc=buildMisc, visual=buildVisual, aimbot=buildAim, settings=buildSettings}
 	for _, name in ipairs(tabNames) do
 		local page = frame(pages, name, origin, full)
 		page.Visible = name == "misc"
@@ -1232,7 +963,6 @@ for _, item in ipairs(state:GetChildren()) do
 end
 local pages = window.Pages
 local currentTab = "misc"
-local currentSubtab = {visual="enemy", skins="weapons"}
 local popup, dropdown, popupAnchor, dropdownAnchor
 local waitingBind, bindingShield, gesture
 local activeAccent = theme.accent
@@ -1241,9 +971,7 @@ local accentAlphaValue = valueObject(state,"misc_custom_menu_accent_color_1_alph
 local accentFills, accentLabels = {}, {}
 local profileData, selectedProfiles = {}, {}
 local resetBindings
-local inventory = {}
-local selectedSkins, selectedFinishes = {}, {}
-local bindControl, openGear, openColor, openChoices, updateInventory, updateProfiles
+local bindControl, openGear, openColor, openChoices, updateProfiles
 
 local function removeDropdown()
 	if dropdown then dropdown:Destroy(); dropdown = nil end
@@ -1289,7 +1017,6 @@ end
 local function setSubtab(page, name)
 	closePopup()
 	cancelBinding()
-	currentSubtab[page.Name] = name
 	for _, sub in ipairs(page.Sections:GetChildren()) do
 		if sub:IsA("Frame") then
 			local selected = sub.Name == name
@@ -1469,8 +1196,8 @@ local function gearFields(owner,inner)
 		value:SetAttribute("Options",table.concat(items,"|"))
 		if inner then y = choiceLine(inner,state,id,label,items,initial,y) end
 	end
-	local function range(label,lo,hi,initial)
-		local id = key.."_"..slug(label)
+	local function range(label,lo,hi,initial,suffix)
+		local id = key.."_"..(suffix or slug(label))
 		local value = valueObject(state,id,"NumberValue",initial)
 		value:SetAttribute("Min",lo)
 		value:SetAttribute("Max",hi)
@@ -1524,12 +1251,38 @@ local function gearFields(owner,inner)
 		range("distance",50,300,150)
 		check("change player alpha when scoped", key.."_scoped_alpha")
 		check("smooth",key.."_smooth")
-	elseif kind == "axes" then
-		local limit = key == "visual_local_viewmodel_position" and 10 or 180
-		for _,axis in ipairs({"x","y","z"}) do range(axis,-limit,limit,0) end
+	elseif kind == "reticle" then
+		local scope = key == "visual_local_custom_scope"
+		width = 248
+		if inner then
+			local count = scope and 2 or 1
+			for index = 1,count do
+				local swatch = owner.Parent["Color"..index]
+				local pick = button(inner,"Color"..index,px(6+(index-1)*42,y+3),px(35,16))
+				field(pick,swatch.BackgroundColor3)
+				pick.BackgroundTransparency = swatch.BackgroundTransparency
+				pick.Activated:Connect(function() openColor(swatch) end)
+			end
+			local caption = scope and "horizontal / vertical" or "color"
+			text(inner,"Colors",caption,px(6+count*42,y),U(1,-12-count*42,0,22),theme.normal,12)
+			y = y+25
+		end
+		local shapes = scope and {"cross","t","x"} or {"cross","t","x","circle","dot"}
+		choice("shape",shapes,"cross")
+		if scope then
+			range("length (0 = full)",0,800,0,"length")
+		else
+			range("length",1,64,6)
+		end
+		range("gap",0,scope and 120 or 48,scope and 12 or 3)
+		range("thickness",1,12,scope and 1 or 2)
+		check("center dot",key.."_center_dot")
+		check("outline",key.."_outline")
+		check("fade",key.."_fade")
+		check("rgb",key.."_rgb")
+		range("animation speed",.1,5,1)
 	elseif kind == "fov" then
-		local initial = ({visual_local_camera_fov=90,visual_local_scope_fov=40,visual_local_viewmodel_fov=65})[key]
-		range("fov",10,120,initial)
+		range("fov",10,120,90)
 	elseif kind == "aspect" then
 		range("ratio",.5,3,4/3)
 		if inner then
@@ -1703,51 +1456,6 @@ local function isInside(object, point)
 	return point.X >= a.X and point.X <= a.X+b.X and point.Y >= a.Y and point.Y <= a.Y+b.Y
 end
 
-local function styleList(list, filterText, selection)
-	local items = {}
-	for _, child in ipairs(list:GetChildren()) do
-		if child:IsA("TextButton") then items[#items+1] = child end
-	end
-	table.sort(items,function(a,b) return a:GetAttribute("Order") < b:GetAttribute("Order") end)
-	local y = 0
-	for _, item in ipairs(items) do
-		local name = item:GetAttribute("Key")
-		item.Visible = name:lower():find(filterText:lower(),1,true) ~= nil
-		item.BackgroundTransparency = name == selection and 0 or 1
-		if item.Visible then item.Position = px(0,y); y = y + 20 end
-	end
-	list.CanvasSize = px(0,y)
-end
-
-local function updateSkinPage(name)
-	local page = pages.skins.Sections[name]
-	local item, finish = selectedSkins[name],selectedFinishes[name]
-	page.Options.Editor.Visible = item ~= nil
-	page.Options.Hint.Visible = item == nil
-	page.Options.skin_options_heading.Caption.Text = item or "skin options"
-	page.Items.Selection.Text = item and (item.."\nskin: "..(finish or "none")) or ""
-	styleList(page.Items.List,page.Items.Search.Text,item)
-	local editor = page.Options.Editor
-	styleList(editor.List,editor.Search.Text,finish)
-end
-
-updateInventory = function()
-	local list = pages.skins.Sections.inventory.List
-	for _, child in ipairs(list:GetChildren()) do child:Destroy() end
-	for index, caption in ipairs(inventory) do
-		local line = frame(list,"Item"..index,px(0,(index-1)*26),U(1,-8,0,26))
-		local dot = frame(line,"Rarity",px(4,10),px(6,6),index==1 and Color3.fromRGB(177,92,183) or Color3.fromRGB(186,85,90))
-		rounded(dot,3)
-		text(line,"Caption",caption,px(16,0),U(1,-85,1,0),theme.normal,13)
-		local erase = smallButton(line,"Remove","remove",U(1,-63,0,3),px(60,19))
-		erase.Activated:Connect(function()
-			table.remove(inventory,index)
-			updateInventory()
-		end)
-	end
-	list.CanvasSize = px(0,#inventory*26)
-end
-
 updateProfiles = function()
 	local manager = pages.settings.Manager
 	local list = manager.Profiles
@@ -1823,8 +1531,12 @@ local function decodeProfile(code)
 	local changes = {}
 	for index = 2,#fields do
 		local key,raw = fields[index]:match("^([%w_]+)=(.+)$")
-		assert(key and changes[key] == nil and defaultValues[key] ~= nil)
-		changes[key] = decodeSetting(state[key],raw)
+		assert(key and changes[key] == nil)
+		-- Older profiles may include the retired pages and lens controls.
+		if not (key:match("^skins_") or key:match("^visual_local_viewmodel_") or key:match("^visual_local_scope_fov")) then
+			assert(defaultValues[key] ~= nil)
+			changes[key] = decodeSetting(state[key],raw)
+		end
 	end
 	return {values=changes,layout=layout}
 end
@@ -2041,11 +1753,13 @@ bindControl = function(control)
 	elseif kind == "slider" then
 		local lo,hi = control:GetAttribute("Min"),control:GetAttribute("Max")
 		local value = state[key]
+		local pixels = key:match("_length$") or key:match("_gap$") or key:match("_thickness$")
+		local format = pixels and "%d" or "%.2f"
 		value:SetAttribute("Min",lo)
 		value:SetAttribute("Max",hi)
 		watchValue(control,value,function(n)
 			control.Rail.Fill.Size = U(math.clamp((n-lo)/(hi-lo),0,1),0,1,0)
-			control.Parent.Value.Text = string.format("%.2f",n)
+			control.Parent.Value.Text = string.format(format,n)
 		end)
 		local number = control.Parent.Value
 		if number:IsA("TextBox") then
@@ -2055,14 +1769,15 @@ bindControl = function(control)
 					local width,height = number.Text:match("^%s*(%d+)%s*:%s*(%d+)%s*$")
 					if width and tonumber(height) > 0 then typed = tonumber(width)/tonumber(height) end
 				end
-				if typed and typed == typed then value.Value = math.clamp(typed,lo,hi) end
-				number.Text = string.format("%.2f",value.Value)
+				if typed and typed == typed then
+					value.Value = math.clamp(pixels and math.round(typed) or typed,lo,hi)
+				end
+				number.Text = string.format(format,value.Value)
 			end)
 		end
 		local minus,plus=control.Parent:FindFirstChild("Minus"),control.Parent:FindFirstChild("Plus")
 		if minus and plus then
 			local step = hi-lo<=5 and .01 or 1
-			if key:match("^visual_local_viewmodel_position_") then step = .1 end
 			minus.Activated:Connect(function() value.Value=math.clamp(value.Value-step,lo,hi) end)
 			plus.Activated:Connect(function() value.Value=math.clamp(value.Value+step,lo,hi) end)
 		end
@@ -2071,7 +1786,7 @@ bindControl = function(control)
 			local function move(pos)
 				if not control.Parent then return end
 				local fraction = math.clamp((pos.X-control.AbsolutePosition.X)/math.max(1,control.AbsoluteSize.X),0,1)
-				local precision = key:match("_seed$") and 1 or 100
+				local precision = pixels and 1 or 100
 				value.Value = math.round((lo + fraction*(hi-lo))*precision)/precision
 			end
 			startGesture(input,move)
@@ -2087,21 +1802,6 @@ bindControl = function(control)
 		if control.Parent == badge then bindBadge(control) else control.Activated:Connect(toggleMenu) end
 	elseif kind == "profile" then
 		control.Activated:Connect(function() profileAction(key) end)
-	elseif kind == "skinItem" or kind == "finish" then
-		control.Activated:Connect(function()
-			local category = currentSubtab.skins
-			if kind == "skinItem" then
-				selectedSkins[category] = key
-				selectedFinishes[category] = finishLists[category][1]
-			else selectedFinishes[category] = key end
-			updateSkinPage(category)
-		end)
-	elseif kind == "inventoryAdd" then
-		control.Activated:Connect(function()
-			if not selectedSkins[key] then return end
-			table.insert(inventory,selectedSkins[key].." | "..(selectedFinishes[key] or "none"))
-			updateInventory()
-		end)
 	end
 end
 
@@ -2154,13 +1854,6 @@ for _, object in ipairs(surface:GetDescendants()) do
 	if object:GetAttribute("Role") then bindControl(object) end
 	if object:IsA("ScrollingFrame") then connectScroll(object) end
 end
-for category in pairs(catalogue) do
-	local sub = pages.skins.Sections[category]
-	for _, box in ipairs({sub.Items.Search,sub.Options.Editor.Search}) do
-		box:GetPropertyChangedSignal("Text"):Connect(function() updateSkinPage(category) end)
-	end
-end
-
 state.misc_custom_menu_accent.Changed:Connect(setColors)
 state.misc_custom_menu_accent_color_1.Changed:Connect(setColors)
 accentAlphaValue.Changed:Connect(setColors)
@@ -2177,6 +1870,13 @@ local globalLinks = {}
 local function listen(signal, callback)
 	globalLinks[#globalLinks+1] = signal:Connect(callback)
 end
+
+local rabbit = window.TitleBar.Icon
+listen(runService.PreRender,function()
+	if not screen.Enabled or not window.Visible then return end
+	local phase = (os.clock()-sessionStarted)*2*math.pi/.72
+	rabbit.Position = U(0,20,(6+5*math.cos(phase))/44,0)
+end)
 
 -- Average frames over the elapsed render time. Only read the local player's
 -- round-trip latency once per interval, converting seconds to milliseconds.
@@ -2554,28 +2254,119 @@ local function startLocalView(cameraInput)
 	end
 
 	local overlay = frame(surface,"CameraHUD",origin,full)
-	local cross = frame(overlay,"Crosshair",U(.5,0,.5,0),origin)
-	cross.ZIndex = 2
-	cross.Visible = false
-	for _,side in ipairs({-1,1}) do
-		local offset = side == 1 and 3 or -9
-		frame(cross,"Tick",px(-1,offset),px(2,6),white)
-		frame(cross,"Tick",px(offset,-1),px(6,2),white)
+	local function makeReticle(name,key,dual)
+		local root = frame(overlay,name,U(.5,0,.5,0),origin)
+		root.Visible = false
+		local zoom = create("UIScale",root,"PixelScale",{Scale=1})
+		local arms = frame(root,"Arms",origin,origin)
+		local parts = {}
+		for _,id in ipairs({"Left","Right","Top","Bottom","Dot"}) do
+			local part = frame(id == "Dot" and root or arms,id,origin,origin,white)
+			border(part,gray(8))
+			parts[id] = part
+		end
+		local dot = parts.Dot
+		dot.AnchorPoint = Vector2.new(.5,.5)
+		rounded(dot,100)
+		local function circle(id,color)
+			local ring = frame(root,id,origin,origin)
+			ring.AnchorPoint = Vector2.new(.5,.5)
+			rounded(ring,100)
+			border(ring,color)
+			return ring
+		end
+		local shadow = circle("RingOutline",gray(8))
+		local ring = circle("Ring",white)
+		dot.ZIndex = 2
+		local function get(suffix)
+			return option(key.."_"..suffix)
+		end
+		local dirty = true
+		local function invalidate() dirty = true end
+		for id,field in pairs(fields) do
+			if id:sub(1,#key) == key then field.Changed:Connect(invalidate) end
+		end
+		stage:GetPropertyChangedSignal("AbsoluteSize"):Connect(invalidate)
+		surface.Scale:GetPropertyChangedSignal("Scale"):Connect(invalidate)
+
+		local function layout()
+			zoom.Scale = 1/surface.Scale.Scale
+			local shape = get("shape")
+			local gap = math.round(get("gap"))
+			local length = math.round(get("length"))
+			local thickness = math.round(get("thickness"))
+			local start = -math.floor(thickness/2)
+			local outline = get("outline")
+			local horizontal,vertical = length,length
+			if dual and length == 0 then
+				local size = stage.AbsoluteSize
+				horizontal,vertical = math.ceil(size.X/2),math.ceil(size.Y/2)
+				if shape == "x" then
+					horizontal = math.ceil(math.sqrt(horizontal*horizontal+vertical*vertical))
+					vertical = horizontal
+				end
+			end
+			arms.Visible = shape ~= "circle" and shape ~= "dot"
+			arms.Rotation = shape == "x" and 45 or 0
+			parts.Left.Size,parts.Right.Size = px(horizontal,thickness),px(horizontal,thickness)
+			parts.Left.Position,parts.Right.Position = px(-gap-horizontal,start),px(gap,start)
+			parts.Top.Size,parts.Bottom.Size = px(thickness,vertical),px(thickness,vertical)
+			parts.Top.Position,parts.Bottom.Position = px(start,-gap-vertical),px(start,gap)
+			parts.Top.Visible = shape ~= "t"
+			for _,part in pairs(parts) do part.Border.Enabled = outline end
+			dot.Visible = shape == "dot" or get("center_dot")
+			local diameter = shape == "dot" and length or thickness+1
+			dot.Size = px(diameter,diameter)
+			ring.Visible = shape == "circle"
+			shadow.Visible = ring.Visible and outline
+			local radius = gap+length
+			ring.Size = px(2*radius,2*radius)
+			shadow.Size = ring.Size
+			ring.Border.Thickness = thickness
+			shadow.Border.Thickness = thickness+2
+		end
+
+		local function paint(part,color,alpha)
+			part.BackgroundColor3 = color
+			part.BackgroundTransparency = 1-alpha
+			part.Border.Transparency = 1-alpha
+		end
+		local animated = false
+		return function(elapsed)
+			if not dirty and not animated then return end
+			if dirty then
+				dirty = false
+				root.Visible = option(key)
+				animated = root.Visible and (get("rgb") or get("fade"))
+				if not root.Visible then return end
+				layout()
+			end
+			local time = elapsed*get("animation_speed")
+			local fade = get("fade") and .6+.4*math.cos(time*math.pi) or 1
+			local first = get("rgb") and Color3.fromHSV(time/5%1,1,1) or get("color_1")
+			local alpha = fade*get("color_1_alpha")/255
+			local second,opacity = first,alpha
+			if dual then
+				second = get("rgb") and Color3.fromHSV((time/5+.5)%1,1,1) or get("color_2")
+				opacity = fade*get("color_2_alpha")/255
+			end
+			paint(parts.Left,first,alpha)
+			paint(parts.Right,first,alpha)
+			paint(parts.Top,second,opacity)
+			paint(parts.Bottom,second,opacity)
+			paint(dot,first,alpha)
+			ring.Border.Color = first
+			ring.Border.Transparency,shadow.Border.Transparency = 1-alpha,1-alpha
+		end
 	end
-	local scope = frame(overlay,"Scope",origin,full)
-	scope.ZIndex = 2
-	scope.Visible = false
-	local horizontal = frame(scope,"Horizontal",U(0,0,.5,0),U(1,0,0,1),white)
-	local vertical = frame(scope,"Vertical",U(.5,0,0,0),U(0,1,1,0),white)
-	local function drawReticle(aiming)
-		scope.Visible = aiming and option("custom_scope")
-		cross.Visible = option("force_crosshair") and not scope.Visible
-		if not scope.Visible then return end
-		horizontal.BackgroundColor3 = option("custom_scope_color_1")
-		vertical.BackgroundColor3 = option("custom_scope_color_2")
-		horizontal.BackgroundTransparency = 1-option("custom_scope_color_1_alpha")/255
-		vertical.BackgroundTransparency = 1-option("custom_scope_color_2_alpha")/255
-	end
+	local drawScope = makeReticle("Scope","custom_scope",true)
+	local drawCross = makeReticle("Crosshair","force_crosshair",false)
+	listen(runService.PreRender,function()
+		if not screen.Enabled then return end
+		local elapsed = os.clock()-sessionStarted
+		drawScope(elapsed)
+		drawCross(elapsed)
+	end)
 
 	-- Restore only values still owned by this controller. Other camera scripts
 	-- can change their defaults during a respawn or while the menu is hidden.
@@ -2661,74 +2452,67 @@ local function startLocalView(cameraInput)
 		if stretchedFrame and camera.CFrame == stretchedFrame then camera.CFrame = baseFrame end
 		baseFrame,stretchedFrame = nil,nil
 	end
-	local function horizontalScale(factor)
-		-- The renderer normalizes basis vectors longer than one. Scale Y and Z
-		-- together for a wider picture, preserving the vertical projection.
-		local depth = math.min(1,1/factor)
-		return CFrame.new(0,0,0, math.min(1,factor),0,0, 0,depth,0, 0,0,depth)
-	end
-	local function applyStretch()
-		local size = camera.ViewportSize
-		if not option("aspect_ratio") or size.Y <= 0 or size.X <= 0 then
+	local function setStretch(factor)
+		if factor == 1 or factor < .5 or factor > 2 or nativeStretch == false then
 			override(camera,"ViewStretch",nil)
-			override(camera,"FieldOfViewMode",nil)
-			return 1
+			return false
 		end
-		local factor = size.X/size.Y/option("aspect_ratio_ratio")
 		if nativeStretch == nil then
 			nativeStretch = pcall(function()
 				assert(type(camera.ViewStretch) == "number")
 				camera.ViewStretch = camera.ViewStretch
 			end)
+			if not nativeStretch then return false end
 		end
-		if nativeStretch and factor >= .5 and factor <= 2 then
-			override(camera,"FieldOfViewMode",Enum.FieldOfViewMode.Vertical)
-			local target = reverseStretch and 1/factor or factor
-			override(camera,"ViewStretch",target)
-			-- Some builds expose ViewStretch but keep its value fixed at 1.
-			if math.abs(camera.ViewStretch-target) > .0001 then
-				override(camera,"ViewStretch",nil)
-				override(camera,"FieldOfViewMode",nil)
+		local target = reverseStretch and 1/factor or factor
+		override(camera,"ViewStretch",target)
+		if math.abs(camera.ViewStretch-target) > .0001 then
+			-- Older clients expose this property but keep it fixed at one.
+			nativeStretch = false
+		elseif reverseStretch == nil and math.abs(factor-1) > .01 then
+			local frame = camera.CFrame
+			local mid = camera:WorldToViewportPoint(frame*Vector3.new(0,0,-10))
+			local point = camera:WorldToViewportPoint(frame*Vector3.new(1,1,-10))
+			local ratio = math.abs((point.X-mid.X)/(point.Y-mid.Y))
+			reverseStretch = math.abs(ratio-1/factor) < math.abs(ratio-factor)
+			if math.abs(ratio-(reverseStretch and 1/factor or factor)) > .01 then
 				nativeStretch = false
-			elseif reverseStretch == nil and math.abs(factor-1) > .01 then
-				local sample = camera:WorldToViewportPoint(camera.CFrame*Vector3.new(1,1,-10))
-				local width = math.abs(sample.X-size.X/2)
-				local height = math.abs(sample.Y-size.Y/2)
-				reverseStretch = (width-height)*(factor-1) < 0
-				if reverseStretch then override(camera,"ViewStretch",1/factor) end
+			elseif reverseStretch then
+				override(camera,"ViewStretch",1/factor)
 			end
-		else
-			override(camera,"ViewStretch",nil)
-			override(camera,"FieldOfViewMode",nil)
 		end
-		if (not nativeStretch or factor < .5 or factor > 2) and factor ~= 1 then
-			-- Older cameras render the horizontal basis scale directly. Remove it
-			-- before the next camera update to keep movement and rotation stable.
-			baseFrame = camera.CFrame
-			camera.CFrame = baseFrame*horizontalScale(factor)
-			stretchedFrame = camera.CFrame
-		end
-		return factor
+		if not nativeStretch then override(camera,"ViewStretch",nil) end
+		return nativeStretch
 	end
-
-	local function fieldOfView(aiming)
-		local fov
-		if aiming and option("scope_fov") then
-			fov = option("scope_fov_fov")
-		elseif option("camera_fov") then
-			fov = option("camera_fov_fov")
+	local function applyProjection()
+		local size = camera.ViewportSize
+		local factor = 1
+		if option("aspect_ratio") and size.X > 0 and size.Y > 0 then
+			factor = (size.X/size.Y)/option("aspect_ratio_ratio")
+			if math.abs(factor-1) < .0001 then factor = 1 end
+		end
+		local fov = option("camera_fov") and option("camera_fov_fov") or nil
+		override(camera,"FieldOfViewMode",factor ~= 1 and Enum.FieldOfViewMode.Vertical or nil)
+		local native = setStretch(factor)
+		if not native and factor ~= 1 then
+			-- Keep the forward vector unit length: world-space labels, depth
+			-- testing and texture LOD all depend on the original camera depth.
+			local scaleX,scaleY = math.min(factor,1),math.min(1/factor,1)
+			if scaleY < 1 then
+				local lens = changes[camera] and changes[camera].FieldOfView
+				local current = camera.FieldOfView
+				local original = lens and current == lens.applied and lens.before or current
+				local tangent = math.tan(math.rad(fov or original)*.5)
+				fov = math.deg(2*math.atan(tangent*scaleY))
+			end
+			baseFrame = camera.CFrame
+			camera.CFrame = baseFrame*CFrame.new(0,0,0, scaleX,0,0, 0,scaleY,0, 0,0,1)
+			stretchedFrame = camera.CFrame
 		end
 		override(camera,"FieldOfView",fov)
 	end
 
-	local layer = create("ViewportFrame",overlay,"Viewmodel",{
-		Size=full,Position=origin,BackgroundTransparency=1,BorderSizePixel=0,Visible=false,
-		Ambient=Color3.fromRGB(185,185,185),LightColor=white,LightDirection=Vector3.new(-.35,-1,-.65),
-	})
-	local lens = create("Camera",layer,"Lens",{CFrame=CFrame.new()})
-	layer.CurrentCamera = lens
 	local actorStyle = "local_player_chams_enable_chams"
-	local handStyle = "viewmodel_chams_enable_chams"
 	local itemStyle = "weapon_chams_enable_chams"
 	local materials = {glow=Enum.Material.Neon,flat=Enum.Material.SmoothPlastic}
 	local function appearance(key,hidden)
@@ -2739,91 +2523,18 @@ local function startLocalView(cameraInput)
 		return option(swatch),materials[material],1-option(swatch.."_alpha")/255
 	end
 
-	-- The transparent layer contains just the local rig. Copy geometry before
-	-- parenting it, discarding scripts, joints, sounds and physical behavior.
-	local function geometry(source)
-		if not source.Archivable then return end
-		local copy = source:Clone()
-		if not copy then return end
-		for _,descendant in ipairs(copy:GetDescendants()) do
-			if not (descendant:IsA("DataModelMesh") or descendant:IsA("SurfaceAppearance")
-				or descendant:IsA("Decal")) then
-				descendant:Destroy()
-			end
-		end
-		copy.Anchored = true
-		copy.CanCollide = false
-		copy.CanTouch = false
-		copy.CanQuery = false
-		copy.LocalTransparencyModifier = 0
-		copy.Parent = layer
-		return copy
-	end
-
-	local armOffsets = {[" Arm"]=0,UpperArm=.65,LowerArm=-.25,Hand=-.95}
-	local function armPose(part)
-		local side = part.Name:match("^Left") and -1 or 1
-		local suffix = part.Name:match("^Left(.+)$") or part.Name:match("^Right(.+)$")
-		local height = armOffsets[suffix]
-		if not height then return end
-		return CFrame.new(.83*side,-.76,-1.26)*CFrame.Angles(0,.22*side,0)
-			*CFrame.Angles(math.rad(107),0,0)*CFrame.new(0,height,0)
-	end
-
-	local function equipped(part)
-		return part:FindFirstAncestorOfClass("Tool") ~= nil
-	end
-	local function findRig()
-		for _,model in ipairs(camera:GetChildren()) do
-			local key = slug(model.Name)
-			if (model:IsA("Model") or model:IsA("Folder")) and
-				(key == "viewmodel" or key == "view_model" or key == "arms" or model:GetAttribute("IsViewmodel")) then
-				return model
-			end
-		end
-	end
-
-	local originals,copies = {},{}
+	local originals = {}
 	local function clearParts()
 		for _,entry in ipairs(originals) do restore(entry.part) end
-		for _,entry in ipairs(copies) do
-			restore(entry.source)
-			entry.copy:Destroy()
-		end
-		originals,copies = {},{}
-		layer.Visible = false
+		originals = {}
 	end
-	local function mirror(part,pose,style)
-		local copy = geometry(part)
-		if not copy then return end
-		table.insert(copies,{source=part,copy=copy,pose=pose,style=style})
-	end
-	local function rebuild(drawHands,drawBody)
-		clearParts()
-		local rig = (drawHands or option(itemStyle)) and findRig()
-		if rig then
-			for _,part in ipairs(rig:GetDescendants()) do
-				if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
-					local style = equipped(part) and itemStyle or handStyle
-					if drawHands then
-						mirror(part,nil,style)
-					elseif style == itemStyle then
-						table.insert(originals,{part=part,style=itemStyle})
-					end
-				end
-			end
-		end
-		local useAvatar = drawHands and #copies == 0
-		if character and (drawBody or useAvatar) then
-			for _,part in ipairs(character:GetDescendants()) do
-				if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
-					if drawBody then
-						table.insert(originals,{part=part,style=equipped(part) and itemStyle or actorStyle})
-					end
-					if useAvatar and part.Parent == character then
-						local pose = armPose(part)
-						if pose then mirror(part,pose,handStyle) end
-					end
+	local function collect(root,includeBody)
+		if not root then return end
+		for _,part in ipairs(root:GetDescendants()) do
+			if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+				local equipped = part:FindFirstAncestorOfClass("Tool")
+				if equipped or includeBody then
+					table.insert(originals,{part=part,style=equipped and itemStyle or actorStyle})
 				end
 			end
 		end
@@ -2839,36 +2550,6 @@ local function startLocalView(cameraInput)
 			override(part,"LocalTransparencyModifier",alpha and alpha > 0 and alpha or nil)
 		end
 	end
-	local function axes(prefix,unit)
-		if not option(prefix) then return 0,0,0 end
-		return option(prefix.."_x")*unit,option(prefix.."_y")*unit,option(prefix.."_z")*unit
-	end
-	local function drawModel(cameraFrame,factor)
-		layer.Visible = #copies > 0
-		if not layer.Visible then return end
-		lens.FieldOfView = option("viewmodel_fov") and option("viewmodel_fov_fov") or camera.FieldOfView
-		if nativeStretch and not stretchedFrame then
-			override(lens,"ViewStretch",reverseStretch and 1/factor or factor)
-			lens.CFrame = CFrame.new()
-		else
-			override(lens,"ViewStretch",nil)
-			lens.CFrame = horizontalScale(factor)
-		end
-		local offset = CFrame.new(axes("viewmodel_position",.1))
-		local turn = CFrame.Angles(axes("viewmodel_rotation",math.pi/180))
-		local transform = offset*CFrame.new(0,-.6,-1.25)*turn*CFrame.new(0,.6,1.25)
-		for _,entry in ipairs(copies) do
-			local source,copy = entry.source,entry.copy
-			local pose = entry.pose or cameraFrame:ToObjectSpace(source.CFrame)
-			local tint,material,alpha = appearance(entry.style,source.Transparency > .5)
-			copy.CFrame = transform*pose
-			copy.Color = tint or source.Color
-			copy.Material = material or source.Material
-			copy.Transparency = math.max(source.Transparency,alpha or 0)
-			if not entry.pose then override(source,"LocalTransparencyModifier",1) end
-		end
-	end
-
 	local dirty = true
 	local observers = {}
 	local function watchParts(root)
@@ -2883,18 +2564,15 @@ local function startLocalView(cameraInput)
 		clearProjection()
 		restoreZoom()
 		if camera then restore(camera) end
-		restore(lens)
 		clearParts()
 		for _,link in ipairs(observers) do link:Disconnect() end
 		observers = {}
 		nativeStretch,reverseStretch = nil,nil
 		camera,character = nil,nil
-		cross.Visible,scope.Visible = false,false
 		dirty = true
 	end
 
-	local hadHands,hadBody
-	fields[itemStyle].Changed:Connect(function() dirty = true end)
+	local hadBody
 	local function render(dt)
 		local nextCamera = workspace.CurrentCamera
 		if not screen.Enabled or not nextCamera then
@@ -2911,24 +2589,24 @@ local function startLocalView(cameraInput)
 		local behind = thirdPerson(camera,third,dt)
 		local fade = behind and aiming and option("thirdperson_scoped_alpha")
 		local drawBody = fade or option(actorStyle) or option(itemStyle)
-		local drawHands = not behind and (option("viewmodel_position") or option("viewmodel_rotation")
-			or option("viewmodel_fov") or option(handStyle))
-		if dirty or hadHands ~= drawHands or hadBody ~= drawBody then
-			rebuild(drawHands,drawBody)
-			hadHands,hadBody,dirty = drawHands,drawBody,false
+		if dirty or hadBody ~= drawBody then
+			clearParts()
+			if drawBody then
+				collect(character,true)
+				collect(camera,false)
+			end
+			hadBody,dirty = drawBody,false
 		end
-		local cameraFrame = camera.CFrame
-		fieldOfView(aiming)
-		local factor = applyStretch()
-		drawReticle(aiming)
+		applyProjection()
 		if drawBody then shadeBody(fade) end
-		if drawHands then drawModel(cameraFrame,factor) end
 	end
 
 	local renderName = "StrafeOneView_"..tostring(sessionStarted)
 	local beforeName = renderName.."_BeforeCamera"
 	runService:BindToRenderStep(beforeName,Enum.RenderPriority.Camera.Value-1,clearProjection)
-	runService:BindToRenderStep(renderName,Enum.RenderPriority.Last.Value-1,render)
+	-- Apply immediately after the camera controller so that screen-space
+	-- labels later in this frame see the same projection as the renderer.
+	runService:BindToRenderStep(renderName,Enum.RenderPriority.Camera.Value+1,render)
 	screen.Destroying:Once(function()
 		runService:UnbindFromRenderStep(beforeName)
 		runService:UnbindFromRenderStep(renderName)
@@ -2984,7 +2662,6 @@ end)
 setTab("misc")
 setColors()
 updateBadge()
-updateInventory()
 updateProfiles()
 screen.Parent = playerGui
 viewportChanged()
