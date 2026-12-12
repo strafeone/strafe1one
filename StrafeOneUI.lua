@@ -1,5 +1,5 @@
 -- Standalone entry point; execute as a complete chunk in the Roblox client.
-print("[StrafeOneUI] executor-r2 | starting")
+print("[StrafeOneUI] executor-r4 | starting")
 local function startStrafeOne()
 -- strafe.one | standalone client GUI (executor-compatible)
 -- Insert opens the menu. Profiles and controls belong to the local player's UI.
@@ -570,7 +570,9 @@ local function checkbox(parent, key, label, initial, position, size)
 	local dot = accent(frame(square, "Dot", px(2, 2), U(1, -4, 1, -4), theme.accent))
 	rounded(dot, 1)
 	dot.Visible = initial
-	text(control, "Caption", label, px(26, 0), U(1, -26, 1, 0), initial and theme.active or theme.muted, 15)
+	local caption = text(control, "Caption", label, px(26, 0), U(1, -26, 1, 0), initial and theme.active or theme.muted, 15)
+	caption.TextScaled = false
+	caption.TextSize = 16.5
 	return control
 end
 
@@ -594,11 +596,13 @@ local function row(parent, state, prefix, spec, y)
 	local initial = valueObject(state, key, "BoolValue", false).Value
 	local lane = 26
 	if spec.gear then
-		local gear = role(button(entry, "Gear", U(1, -18, .5, -8), px(17, 16)), "gear", key)
+		local gear = role(button(entry, "Gear", U(1, -17, .5, -8), px(16, 16)), "gear", key)
 		gear:SetAttribute("Panel", spec.gear)
 		field(gear)
 		create("ImageLabel", gear, "Cog", {
-			Position = px(1, 0), Size = U(1, -2, 1, 0), BackgroundTransparency = 1,
+			-- The built-in cog texture has an optical center about one pixel above its midpoint.
+			AnchorPoint = Vector2.new(.5, .5), Position = U(.5, 0, .5, 1),
+			Size = px(14, 14), BackgroundTransparency = 1,
 			Image = "rbxasset://textures/ui/Settings/MenuBarIcons/GameSettingsTab.png",
 			ImageColor3 = gray(116), ScaleType = Enum.ScaleType.Fit,
 		})
@@ -621,7 +625,6 @@ local function row(parent, state, prefix, spec, y)
 	end
 	local reserved = (spec.colors or spec.bind or spec.gear) and (lane + 4) or 0
 	local toggle = checkbox(entry, key, spec.name, initial, px(10, 0), U(1, -10-reserved, 1, 0))
-	if spec.gear == "reticle" then toggle.Caption.TextSize = 14 end
 	return y + rowHeight
 end
 
@@ -787,7 +790,7 @@ local function buildVisual(page, state)
 		else
 			column(sub,state,"Left",1,{
 				group("camera",prefix,{
-					option("force crosshair",{colors={white},gear="reticle"}),
+					option("force crosshair"),
 					option("camera fov",{gear="fov"}),
 					option("thirdperson",{bind=true,gear="thirdperson"}),
 					option("custom scope",{colors={white,white},gear="reticle"}),
@@ -893,7 +896,7 @@ local function addHandles(window)
 	end
 end
 
-local revision = "client-ui-executor-2"
+local revision = "client-ui-executor-pixel-5"
 local function buildLayout(screen)
 	screen:SetAttribute("MenuRevision",revision)
 	local state = create("Folder", screen, "State")
@@ -1286,33 +1289,12 @@ local function gearFields(owner,inner)
 		check("only watching me",key.."_only_me")
 	elseif kind == "thirdperson" then
 		range("distance",50,300,150)
-		check("change player alpha when scoped", key.."_scoped_alpha")
 		check("smooth",key.."_smooth")
 	elseif kind == "reticle" then
-		local scope = key == "visual_local_custom_scope"
 		width = 248
-		if inner then
-			local count = scope and 2 or 1
-			for index = 1,count do
-				local swatch = owner.Parent["Color"..index]
-				local pick = button(inner,"Color"..index,px(6+(index-1)*42,y+3),px(35,16))
-				field(pick,swatch.BackgroundColor3)
-				pick.BackgroundTransparency = swatch.BackgroundTransparency
-				pick.Activated:Connect(function() openColor(swatch) end)
-			end
-			local caption = scope and "horizontal / vertical" or "color"
-			text(inner,"Colors",caption,px(6+count*42,y),U(1,-12-count*42,0,22),theme.normal,12)
-			y = y+25
-		end
-		local shapes = scope and {"cross","t","x"} or {"cross","t","x","circle","dot"}
-		choice("shape",shapes,"cross")
-		if scope then
-			range("length (0 = full)",0,800,0,"length")
-		else
-			range("length",1,64,6)
-		end
-		range("gap",0,scope and 120 or 48,scope and 12 or 3)
-		range("thickness",1,12,scope and 1 or 2)
+		range("length (0 = full)",0,800,200,"length")
+		range("gap",0,120,12)
+		range("thickness",1,12,3)
 		check("center dot",key.."_center_dot")
 		check("outline",key.."_outline")
 		check("fade",key.."_fade")
@@ -1330,6 +1312,12 @@ local function gearFields(owner,inner)
 				button.Activated:Connect(function() ratio.Value = preset[1]/preset[2] end)
 			end
 			y = y+30
+			local status = text(inner,"AspectStatus",screen:GetAttribute("AspectStatus") or "disabled",px(6,y),U(1,-12,0,20),theme.normal,11)
+			local connection = screen:GetAttributeChangedSignal("AspectStatus"):Connect(function()
+				status.Text = screen:GetAttribute("AspectStatus") or "disabled"
+			end)
+			status.Destroying:Once(function() connection:Disconnect() end)
+			y = y+22
 		end
 	elseif kind == "bar" or kind == "label" then
 		choice("position",{"left","right","top","bottom"},kind == "bar" and "left" or "top")
@@ -1602,8 +1590,8 @@ local function decodeProfile(code)
 	for index = 2,#fields do
 		local key,raw = fields[index]:match("^([%w_]+)=(.+)$")
 		assert(key and changes[key] == nil)
-		-- Older profiles may include the retired pages and lens controls.
-		if not (key:match("^skins_") or key:match("^visual_local_viewmodel_") or key:match("^visual_local_scope_fov")) then
+		-- Ignore removed options in older profile exports.
+		if not (key:match("^skins_") or key:match("^visual_local_viewmodel_") or key:match("^visual_local_scope_fov") or key:match("^visual_local_force_crosshair_") or key == "visual_local_thirdperson_scoped_alpha" or key == "visual_local_custom_scope_shape") then
 			assert(defaultValues[key] ~= nil)
 			changes[key] = decodeSetting(state[key],raw)
 		end
@@ -1952,7 +1940,7 @@ local function startLogoMotion()
 	local rabbit = window.TitleBar.Icon
 	listen(renderSignal,function()
 		if not screen.Enabled or not window.Visible then return end
-		local phase = (os.clock()-sessionStarted)*2*math.pi/.72
+		local phase = (os.clock()-sessionStarted)*2*math.pi/1.35
 		rabbit.Position = U(0,20,(6+5*math.cos(phase))/44,0)
 	end)
 end
@@ -2318,6 +2306,143 @@ local function startMovementHud()
 	return keyChanged,clear,cameraInput,resetBindings
 end
 
+-- Pixel-aligned UI overlays, independent of camera and menu scale.
+local function startFixedCrosshair()
+	local enabled = state.visual_local_force_crosshair
+	local scoped = state.visual_local_custom_scope
+	local overlay = frame(stage,"FixedCrosshairHUD",origin,full)
+	overlay.ZIndex = 1
+	overlay.Active = false
+	overlay.ClipsDescendants = true
+	local cross = frame(overlay,"Crosshair",origin,full)
+	local scope = frame(overlay,"Scope",origin,full)
+	local function rect(parent,name)
+		return frame(parent,name,origin,origin,white)
+	end
+	local normal = {}
+	local arms = {}
+	for i,name in ipairs({"Left","Right","Top","Bottom"}) do
+		normal[i] = rect(cross,name)
+		local line = rect(scope,name)
+		local tips = {}
+		for j=1,8 do tips[j]=rect(scope,name.."Tip"..j) end
+		arms[i]={line=line,tips=tips}
+	end
+	local dot = rect(scope,"Dot")
+	local function setting(suffix) return state["visual_local_custom_scope_"..suffix].Value end
+	-- For an even-width bar the center is a pixel boundary. For an odd-width
+	-- bar it is a pixel center. Every arm and its mirror share that origin.
+	local function center(w,h,t)
+		local odd=t%2
+		return math.floor(w/2)+odd/2,math.floor(h/2)+odd/2
+	end
+	local function segment(part,direction,cx,cy,from,len,width)
+		local x,y,w,h
+		if direction==1 then x,y,w,h=cx-from-len,cy-width/2,len,width
+		elseif direction==2 then x,y,w,h=cx+from,cy-width/2,len,width
+		elseif direction==3 then x,y,w,h=cx-width/2,cy-from-len,width,len
+		else x,y,w,h=cx-width/2,cy+from,width,len end
+		part.Position=px(math.round(x),math.round(y))
+		part.Size=px(w,h)
+	end
+	local dirty=true
+	local function invalidate() dirty=true end
+	local function layout()
+		local w,h=overlay.AbsoluteSize.X,overlay.AbsoluteSize.Y
+		local cx,cy=center(w,h,2)
+		for i,part in ipairs(normal) do segment(part,i,cx,cy,3,7,2) end
+		local t=math.clamp(math.round(setting("thickness")),1,12)
+		local len=math.max(0,math.round(setting("length")))
+		local gap=math.max(0,math.round(setting("gap")))
+		cx,cy=center(w,h,t)
+		-- Round gap consistently for odd/even widths before mirroring.
+		local inner=gap+(t%2)/2
+		for i,arm in ipairs(arms) do
+			local limit=i<=2 and math.min(cx,w-cx) or math.min(cy,h-cy)
+			local extent=math.max(0,math.floor(limit-inner))
+			local length=len==0 and extent or math.min(len,extent)
+			local taper=math.min(8,length)
+			local main=length-taper
+			arm.line.Visible=main>0
+			segment(arm.line,i,cx,cy,inner+taper,main,t)
+			for j,tip in ipairs(arm.tips) do
+				tip.Visible=j<=taper
+				if j<=taper then
+					local minimum=t%2==1 and 1 or 2
+					local steps=math.max(0,(t-minimum)/2)
+					local width=minimum+2*math.floor(steps*(j-1)/math.max(1,taper-1)+.5)
+					segment(tip,i,cx,cy,inner+j-1,1,width)
+				end
+			end
+		end
+		dot.Visible=setting("center_dot")
+		dot.Size=px(t,t); dot.Position=px(math.round(cx-t/2),math.round(cy-t/2))
+	end
+	local function paint(part,color,alpha)
+		part.BackgroundColor3=color
+		part.BackgroundTransparency=1-alpha
+	end
+	-- A single, independent normal crosshair; scope takes precedence if both are on.
+	local function refresh()
+		cross.Visible=enabled.Value and not scoped.Value
+		scope.Visible=scoped.Value
+		overlay.Visible=enabled.Value or scoped.Value
+		if dirty then layout(); dirty=false end
+		if not scoped.Value then return end
+		local time=(os.clock()-sessionStarted)*setting("animation_speed")
+		local fade=setting("fade") and .6+.4*math.cos(time*math.pi) or 1
+		local color1=setting("rgb") and Color3.fromHSV(time/5%1,1,1) or setting("color_1")
+		local color2=setting("rgb") and Color3.fromHSV((time/5+.5)%1,1,1) or setting("color_2")
+		local alpha1,alpha2=fade*setting("color_1_alpha")/255,fade*setting("color_2_alpha")/255
+		local outline=setting("outline")
+		for i,arm in ipairs(arms) do
+			local c,alpha=color1,alpha1
+			if i>2 then c,alpha=color2,alpha2 end
+			paint(arm.line,c,alpha)
+			-- Avoid strokes on each taper slice: they would create seams.
+			local stroke=arm.line:FindFirstChild("Outline")
+			if outline and not stroke then stroke=create("UIStroke",arm.line,"Outline",{Color=gray(8),Thickness=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border}) end
+			if stroke then stroke.Enabled=outline; stroke.Transparency=1-alpha end
+			for _,tip in ipairs(arm.tips) do paint(tip,c,alpha) end
+		end
+		paint(dot,color1,alpha1)
+	end
+	listen(overlay:GetPropertyChangedSignal("AbsoluteSize"),invalidate)
+	for _,v in ipairs(state:GetChildren()) do
+		if v.Name:match("^visual_local_custom_scope") or v==enabled then listen(v.Changed,invalidate) end
+	end
+	listen(renderSignal,refresh)
+	refresh()
+end
+
+-- Hide only the stock shift-lock cursor, not the ordinary mouse pointer.
+-- No camera or movement changes. Restore our change when leaving shift lock.
+local function startShiftLockIcon()
+	local mouse=localPlayer:GetMouse()
+	local hidden,previous=false,true
+	local function restore()
+		if hidden then
+			if inputService.MouseIconEnabled==false then inputService.MouseIconEnabled=previous end
+			hidden=false
+		end
+	end
+	local function isLockIcon(value)
+		if type(value)~="string" then return false end
+		local icon=value:lower()
+		return icon:find("mouselockedcursor",1,true)~=nil or icon:find("shiftlock",1,true)~=nil
+	end
+	listen(renderSignal,function()
+		local ok,icon=pcall(function() return mouse.Icon end)
+		local ok2,icon2=pcall(function() return inputService.MouseIcon end)
+		local lock=(ok and isLockIcon(icon)) or (ok2 and isLockIcon(icon2))
+		if screen.Enabled and not window.Visible and lock then
+			if not hidden then previous=inputService.MouseIconEnabled; hidden=true end
+			if inputService.MouseIconEnabled then inputService.MouseIconEnabled=false end
+		else restore() end
+	end)
+	screen.Destroying:Once(restore)
+end
+
 local function startLocalView(cameraInput)
 	local fields = {}
 	for _,entry in ipairs(state:GetChildren()) do
@@ -2327,121 +2452,6 @@ local function startLocalView(cameraInput)
 	local function option(key)
 		return fields[key].Value
 	end
-
-	local overlay = frame(surface,"CameraHUD",origin,full)
-	local function makeReticle(name,key,dual)
-		local root = frame(overlay,name,U(.5,0,.5,0),origin)
-		root.Visible = false
-		local zoom = create("UIScale",root,"PixelScale",{Scale=1})
-		local arms = frame(root,"Arms",origin,origin)
-		local parts = {}
-		for _,id in ipairs({"Left","Right","Top","Bottom","Dot"}) do
-			local part = frame(id == "Dot" and root or arms,id,origin,origin,white)
-			border(part,gray(8))
-			parts[id] = part
-		end
-		local dot = parts.Dot
-		dot.AnchorPoint = Vector2.new(.5,.5)
-		rounded(dot,100)
-		local function circle(id,color)
-			local ring = frame(root,id,origin,origin)
-			ring.AnchorPoint = Vector2.new(.5,.5)
-			rounded(ring,100)
-			border(ring,color)
-			return ring
-		end
-		local shadow = circle("RingOutline",gray(8))
-		local ring = circle("Ring",white)
-		dot.ZIndex = 2
-		local function get(suffix)
-			return option(key.."_"..suffix)
-		end
-		local dirty = true
-		local function invalidate() dirty = true end
-		for id,field in pairs(fields) do
-			if id:sub(1,#key) == key then field.Changed:Connect(invalidate) end
-		end
-		stage:GetPropertyChangedSignal("AbsoluteSize"):Connect(invalidate)
-		surface.Scale:GetPropertyChangedSignal("Scale"):Connect(invalidate)
-
-		local function layout()
-			zoom.Scale = 1/surface.Scale.Scale
-			local shape = get("shape")
-			local gap = math.round(get("gap"))
-			local length = math.round(get("length"))
-			local thickness = math.round(get("thickness"))
-			local start = -math.floor(thickness/2)
-			local outline = get("outline")
-			local horizontal,vertical = length,length
-			if dual and length == 0 then
-				local size = stage.AbsoluteSize
-				horizontal,vertical = math.ceil(size.X/2),math.ceil(size.Y/2)
-				if shape == "x" then
-					horizontal = math.ceil(math.sqrt(horizontal*horizontal+vertical*vertical))
-					vertical = horizontal
-				end
-			end
-			arms.Visible = shape ~= "circle" and shape ~= "dot"
-			arms.Rotation = shape == "x" and 45 or 0
-			parts.Left.Size,parts.Right.Size = px(horizontal,thickness),px(horizontal,thickness)
-			parts.Left.Position,parts.Right.Position = px(-gap-horizontal,start),px(gap,start)
-			parts.Top.Size,parts.Bottom.Size = px(thickness,vertical),px(thickness,vertical)
-			parts.Top.Position,parts.Bottom.Position = px(start,-gap-vertical),px(start,gap)
-			parts.Top.Visible = shape ~= "t"
-			for _,part in pairs(parts) do part.Border.Enabled = outline end
-			dot.Visible = shape == "dot" or get("center_dot")
-			local diameter = shape == "dot" and length or thickness+1
-			dot.Size = px(diameter,diameter)
-			ring.Visible = shape == "circle"
-			shadow.Visible = ring.Visible and outline
-			local radius = gap+length
-			ring.Size = px(2*radius,2*radius)
-			shadow.Size = ring.Size
-			ring.Border.Thickness = thickness
-			shadow.Border.Thickness = thickness+2
-		end
-
-		local function paint(part,color,alpha)
-			part.BackgroundColor3 = color
-			part.BackgroundTransparency = 1-alpha
-			part.Border.Transparency = 1-alpha
-		end
-		local animated = false
-		return function(elapsed)
-			if not dirty and not animated then return end
-			if dirty then
-				dirty = false
-				root.Visible = option(key)
-				animated = root.Visible and (get("rgb") or get("fade"))
-				if not root.Visible then return end
-				layout()
-			end
-			local time = elapsed*get("animation_speed")
-			local fade = get("fade") and .6+.4*math.cos(time*math.pi) or 1
-			local first = get("rgb") and Color3.fromHSV(time/5%1,1,1) or get("color_1")
-			local alpha = fade*get("color_1_alpha")/255
-			local second,opacity = first,alpha
-			if dual then
-				second = get("rgb") and Color3.fromHSV((time/5+.5)%1,1,1) or get("color_2")
-				opacity = fade*get("color_2_alpha")/255
-			end
-			paint(parts.Left,first,alpha)
-			paint(parts.Right,first,alpha)
-			paint(parts.Top,second,opacity)
-			paint(parts.Bottom,second,opacity)
-			paint(dot,first,alpha)
-			ring.Border.Color = first
-			ring.Border.Transparency,shadow.Border.Transparency = 1-alpha,1-alpha
-		end
-	end
-	local drawScope = makeReticle("Scope","custom_scope",true)
-	local drawCross = makeReticle("Crosshair","force_crosshair",false)
-	listen(renderSignal,function()
-		if not screen.Enabled then return end
-		local elapsed = os.clock()-sessionStarted
-		drawScope(elapsed)
-		drawCross(elapsed)
-	end)
 
 	-- Restore only values still owned by this controller. Other camera scripts
 	-- can change their defaults during a respawn or while the menu is hidden.
@@ -2473,7 +2483,9 @@ local function startLocalView(cameraInput)
 		local properties = changes[object]
 		if not properties then return end
 		for key,record in pairs(properties) do
-			if object[key] == record.applied then object[key] = record.before end
+			pcall(function()
+				if object[key] == record.applied then object[key] = record.before end
+			end)
 		end
 		changes[object] = nil
 	end
@@ -2527,37 +2539,37 @@ local function startLocalView(cameraInput)
 		if stretchedFrame and camera.CFrame == stretchedFrame then camera.CFrame = baseFrame end
 		baseFrame,stretchedFrame = nil,nil
 	end
+	local function aspectStatus(message)
+		if screen:GetAttribute("AspectStatus") ~= message then
+			screen:SetAttribute("AspectStatus",message)
+		end
+	end
 	local function setStretch(factor)
-		if factor == 1 or factor < .5 or factor > 2 or nativeStretch == false then
-			override(camera,"ViewStretch",nil)
+		if factor == 1 then
+			pcall(override,camera,"ViewStretch",nil)
+			aspectStatus(option("aspect_ratio") and "native / no stretch" or "disabled")
+			return true
+		end
+		if nativeStretch == false then
+			aspectStatus("ViewStretch unavailable")
 			return false
 		end
-		if nativeStretch == nil then
-			nativeStretch = pcall(function()
-				assert(type(camera.ViewStretch) == "number")
-				camera.ViewStretch = camera.ViewStretch
-			end)
-			if not nativeStretch then return false end
-		end
-		local target = reverseStretch and 1/factor or factor
-		override(camera,"ViewStretch",target)
-		if math.abs(camera.ViewStretch-target) > .0001 then
-			-- Older clients expose this property but keep it fixed at one.
+		-- Roblox limits native ViewStretch to a 2:1 change in either direction.
+		local target = math.clamp(factor,.5,2)
+		local ok,applied = pcall(function()
+			override(camera,"ViewStretch",target)
+			return camera.ViewStretch
+		end)
+		if not ok or type(applied) ~= "number" or math.abs(applied-target) > .001 then
 			nativeStretch = false
-		elseif reverseStretch == nil and math.abs(factor-1) > .01 then
-			local frame = camera.CFrame
-			local mid = camera:WorldToViewportPoint(frame*Vector3.new(0,0,-10))
-			local point = camera:WorldToViewportPoint(frame*Vector3.new(1,1,-10))
-			local ratio = math.abs((point.X-mid.X)/(point.Y-mid.Y))
-			reverseStretch = math.abs(ratio-1/factor) < math.abs(ratio-factor)
-			if math.abs(ratio-(reverseStretch and 1/factor or factor)) > .01 then
-				nativeStretch = false
-			elseif reverseStretch then
-				override(camera,"ViewStretch",1/factor)
-			end
+			pcall(override,camera,"ViewStretch",nil)
+			aspectStatus("ViewStretch unavailable")
+			warn("[StrafeOneUI] Aspect ratio: native ViewStretch is unavailable; camera matrix left unchanged")
+			return false
 		end
-		if not nativeStretch then override(camera,"ViewStretch",nil) end
-		return nativeStretch
+		nativeStretch = true
+		aspectStatus(target ~= factor and "native / limit 2:1" or "native / applied")
+		return true
 	end
 	local function applyProjection()
 		local size = camera.ViewportSize
@@ -2568,13 +2580,7 @@ local function startLocalView(cameraInput)
 		end
 		local fov = option("camera_fov") and option("camera_fov_fov") or nil
 		override(camera,"FieldOfViewMode",factor ~= 1 and Enum.FieldOfViewMode.Vertical or nil)
-		local ok,native = pcall(setStretch,factor)
-		if not ok then
-			nativeStretch = false
-			pcall(override,camera,"ViewStretch",nil)
-		end
-		if not ok or not native then
-			-- Do not deform the camera basis: it breaks depth and world labels.
+		if not setStretch(factor) then
 			override(camera,"FieldOfViewMode",nil)
 		end
 		override(camera,"FieldOfView",fov)
@@ -2608,13 +2614,12 @@ local function startLocalView(cameraInput)
 		end
 	end
 
-	local function shadeBody(fade)
+	local function shadeBody()
 		for _,entry in ipairs(originals) do
 			local part = entry.part
-			local tint,material,alpha = appearance(entry.style,fade)
+			local tint,material,alpha = appearance(entry.style,false)
 			override(part,"Color",tint)
 			override(part,"Material",material)
-			if fade then alpha = math.max(alpha or 0,.65) end
 			override(part,"LocalTransparencyModifier",alpha and alpha > 0 and alpha or nil)
 		end
 	end
@@ -2653,10 +2658,9 @@ local function startLocalView(cameraInput)
 			watchParts(camera)
 			watchParts(character)
 		end
-		local aiming,third = cameraInput()
-		local behind = thirdPerson(camera,third,dt)
-		local fade = behind and aiming and option("thirdperson_scoped_alpha")
-		local drawBody = fade or option(actorStyle) or option(itemStyle)
+		local _,third = cameraInput()
+		thirdPerson(camera,third,dt)
+		local drawBody = option(actorStyle) or option(itemStyle)
 		if dirty or hadBody ~= drawBody then
 			clearParts()
 			if drawBody then
@@ -2666,7 +2670,7 @@ local function startLocalView(cameraInput)
 			hadBody,dirty = drawBody,false
 		end
 		applyProjection()
-		if drawBody then shadeBody(fade) end
+		if drawBody then shadeBody() end
 	end
 
 	local renderName = "StrafeOneView_"..tostring(sessionStarted)
@@ -2754,6 +2758,8 @@ end)
 for _, old in ipairs(retired) do old:Destroy() end
 startOptional("logo",startLogoMotion)
 startOptional("watermark",startWatermarkReadings)
+startOptional("crosshair",startFixedCrosshair)
+startOptional("shift-lock icon",startShiftLockIcon)
 startOptional("camera",startLocalView,cameraInput)
 end
 local success,reason = xpcall(startStrafeOne,function(err)
