@@ -1,4 +1,7 @@
--- strafe.one | standalone Roblox client GUI
+-- Standalone entry point; execute as a complete chunk in the Roblox client.
+print("[StrafeOneUI] executor-r2 | starting")
+local function startStrafeOne()
+-- strafe.one | standalone client GUI (executor-compatible)
 -- Insert opens the menu. Profiles and controls belong to the local player's UI.
 local sessionStarted = os.clock()
 local U = UDim2.new
@@ -33,7 +36,12 @@ local function create(class, parent, name, properties)
 	local object = Instance.new(class)
 	object.Name = name
 	for property, value in pairs(properties or {}) do
-		object[property] = value
+		if property == "FontFace" then
+			local ok = pcall(function() object.FontFace = value end)
+			if not ok then object.Font = Enum.Font.Gotham end
+		else
+			object[property] = value
+		end
 	end
 	object.Parent = parent
 	return object
@@ -425,19 +433,26 @@ end
 local function drawGradientIcon(holder,rows,color)
 	-- A continuous gradient per line also works in places without editable images.
 	local width, height = holder.Size.X.Offset,holder.Size.Y.Offset
-	local samples = #rows/height
-	local maximum = samples*samples*44
+	-- Area-weighted coverage works for non-integral source/destination ratios.
+	local sourceH,sourceW = #rows,#rows[1]
+	local sx,sy = sourceW/width,sourceH/height
+	local maximum = sx*sy*44
 	for rowIndex = 1,height do
 		local alpha = {}
 		local visible = false
 		for column = 1,width do
 			local sum = 0
-			for row = (rowIndex-1)*samples+1,rowIndex*samples do
-				for pixel = (column-1)*samples+1,column*samples do
-					sum = sum+rows[row]:byte(pixel)-46
+			local x0,x1 = (column-1)*sx,column*sx
+			local y0,y1 = (rowIndex-1)*sy,rowIndex*sy
+			for row = math.floor(y0)+1,math.min(sourceH,math.ceil(y1)) do
+				local wy = math.max(0,math.min(y1,row)-math.max(y0,row-1))
+				for pixel = math.floor(x0)+1,math.min(sourceW,math.ceil(x1)) do
+					local wx = math.max(0,math.min(x1,pixel)-math.max(x0,pixel-1))
+					local coverage = math.clamp((rows[row]:byte(pixel) or 46)-46,0,44)
+					sum = sum+coverage*wx*wy
 				end
 			end
-			alpha[column] = 1-sum/maximum
+			alpha[column] = math.clamp(1-sum/maximum,0,1)
 			if sum > 0 then visible = true end
 		end
 		if visible then
@@ -473,8 +488,9 @@ local function paintIcon(holder,color,opacity)
 	for _, mark in ipairs(holder:GetChildren()) do
 		if mark:IsA("ImageLabel") then
 			mark.ImageColor3,mark.ImageTransparency = color,1-opacity
-		else
-			mark.BackgroundColor3,mark.BackgroundTransparency = color,1-opacity
+		elseif mark:IsA("GuiObject") then
+			mark.BackgroundColor3 = color
+			mark.BackgroundTransparency = 1-opacity
 		end
 	end
 end
@@ -877,7 +893,7 @@ local function addHandles(window)
 	end
 end
 
-local revision = "client-ui-8"
+local revision = "client-ui-executor-2"
 local function buildLayout(screen)
 	screen:SetAttribute("MenuRevision",revision)
 	local state = create("Folder", screen, "State")
@@ -916,23 +932,27 @@ end
 -- Mount in the local player's UI.
 local players = game:GetService("Players")
 local runService = game:GetService("RunService")
+local renderSignal
+local okRender,preRender = pcall(function() return runService.PreRender end)
+renderSignal = okRender and preRender or runService.RenderStepped
 assert(runService:IsClient(), "StrafeOneUI needs a Roblox client with a local player")
 local localPlayer = players.LocalPlayer
-while not localPlayer do
-	players:GetPropertyChangedSignal("LocalPlayer"):Wait()
+local deadline = os.clock()+15
+while not localPlayer and os.clock()<deadline do
+	task.wait(.1)
 	localPlayer = players.LocalPlayer
 end
+assert(localPlayer,"LocalPlayer unavailable after 15 seconds")
 local inputService = game:GetService("UserInputService")
-local playerGui = localPlayer:WaitForChild("PlayerGui")
+local playerGui = localPlayer:WaitForChild("PlayerGui",15)
+assert(playerGui,"PlayerGui unavailable after 15 seconds")
+print("[StrafeOneUI] local client ready")
 local screen, previous
 local retired = {}
 for _, child in ipairs(playerGui:GetChildren()) do
 	if child.Name == "StrafeOneUI" and child:IsA("ScreenGui") then
-		-- Only the controller included in an editable model owns that layout.
-		-- An interrupted standalone launch can leave a partial, hidden copy.
-		if script and script.Parent == child then
-			screen = child
-		elseif child:GetAttribute("MenuRevision") or (child:FindFirstChild("Desktop") and child:FindFirstChild("State")) then
+		-- Standalone execution does not require a LocalScript instance.
+		if child:GetAttribute("MenuRevision") or (child:FindFirstChild("Desktop") and child:FindFirstChild("State")) then
 			table.insert(retired,child)
 			if child:FindFirstChild("SavedProfiles") then previous = child end
 		end
@@ -942,7 +962,7 @@ screen = screen or create("ScreenGui", nil, "StrafeOneUI")
 screen.ResetOnSpawn = false
 screen.DisplayOrder = 100
 screen.IgnoreGuiInset = true
-screen.ScreenInsets = Enum.ScreenInsets.None
+pcall(function() screen.ScreenInsets = Enum.ScreenInsets.None end)
 screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 local function hasLayout(root)
 	if root:GetAttribute("MenuRevision") ~= revision or not root:FindFirstChild("State") then return false end
@@ -960,8 +980,12 @@ if not hasLayout(screen) then
 		local old = screen:FindFirstChild(name)
 		if old then old:Destroy() end
 	end
+	print("[StrafeOneUI] building layout")
 	buildLayout(screen)
 end
+-- Mount the actual interface before registering controls or optional HUDs.
+screen.Parent = playerGui
+print("[StrafeOneUI] layout mounted; binding controls")
 
 local state = screen.State
 local stage, surface = screen.Desktop, screen.Desktop.Canvas
@@ -1333,7 +1357,16 @@ openGear = function(owner)
 	local target = newPopup(owner,228,83)
 	local inner = frame(target,"Fields",px(6,6),U(1,-12,1,-12))
 	local width,height = gearFields(owner,inner)
-	target.Size = px(width,height)
+	local maxHeight = math.max(100,bounds().Y-16)
+	if height > maxHeight then
+		local view = scroll(target,"GearScroll",px(6,6),U(1,-12,1,-12))
+		view.CanvasSize = px(0,height-12)
+		view.ScrollBarThickness = 3
+		inner.Parent = view
+		inner.Position = origin
+		inner.Size = U(1,-5,0,height-12)
+	end
+	target.Size = px(width,math.min(height,maxHeight))
 	placePopup(target,owner)
 	connectLocal(inner)
 end
@@ -1488,6 +1521,30 @@ end
 local manager = pages.settings.Manager
 local sessionKey = "StrafeOne.Profiles.v1."..tostring(localPlayer.UserId)
 local savedCodes = create("Folder",screen,"SavedProfiles")
+local profileFile = "StrafeOne_profiles_"..tostring(localPlayer.UserId)..".json"
+local httpService = game:GetService("HttpService")
+local diskRead = type(readfile) == "function" and readfile or nil
+local diskWrite = type(writefile) == "function" and writefile or nil
+local function readDiskProfiles()
+	if not diskRead then return nil end
+	local ok,data = pcall(function()
+		local raw = diskRead(profileFile)
+		if type(raw) ~= "string" or #raw > 2097152 then return nil end
+		return httpService:JSONDecode(raw)
+	end)
+	return ok and type(data) == "table" and data or nil
+end
+local function persistProfiles()
+	if diskWrite then
+		local ok = pcall(function()
+			diskWrite(profileFile,httpService:JSONEncode(profileData))
+		end)
+		if ok then return true end
+	end
+	return pcall(function()
+		game:GetService("TeleportService"):SetTeleportSetting(sessionKey,profileData)
+	end)
+end
 
 local function encodeProfile()
 	local layout = {window.Size.X.Offset,window.Size.Y.Offset,window.Position.X.Offset,
@@ -1588,24 +1645,33 @@ local function remember(name,code)
 end
 
 local function readProfiles()
+	local function import(codes)
+		if type(codes) ~= "table" then return end
+		for name,code in pairs(codes) do
+			if validProfileName(name) and type(code)=="string" and pcall(decodeProfile,code) then
+				remember(name,code)
+			end
+		end
+	end
+	local ok,codes = pcall(function()
+		return game:GetService("TeleportService"):GetTeleportSetting(sessionKey)
+	end)
+	if ok then import(codes) end
+	local disk = readDiskProfiles()
 	local old = previous and previous:FindFirstChild("SavedProfiles")
-	if old then
+	if disk then
+		table.clear(profileData)
+		table.clear(selectedProfiles)
+		for _,entry in ipairs(savedCodes:GetChildren()) do entry:Destroy() end
+		import(disk)
+	elseif old then
 		for _,entry in ipairs(old:GetChildren()) do
 			if entry:IsA("StringValue") and validProfileName(entry.Name) and pcall(decodeProfile,entry.Value) then
 				remember(entry.Name,entry.Value)
 			end
 		end
-		return
 	end
-	local ok,codes = pcall(function()
-		return game:GetService("TeleportService"):GetTeleportSetting(sessionKey)
-	end)
-	if ok and type(codes) == "table" then
-		for name,code in pairs(codes) do
-			if validProfileName(name) and pcall(decodeProfile,code) then remember(name,code) end
-		end
-		table.sort(selectedProfiles)
-	end
+	table.sort(selectedProfiles)
 end
 
 local function profileAction(action)
@@ -1644,9 +1710,7 @@ local function profileAction(action)
 		status.Text = "deleted · "..name
 	end
 	if action == "save" or action == "delete" then
-		local stored = pcall(function()
-			game:GetService("TeleportService"):SetTeleportSetting(sessionKey,profileData)
-		end)
+		local stored = persistProfiles()
 		if not stored then status.Text = "updated locally" end
 	end
 	updateProfiles()
@@ -1772,7 +1836,7 @@ bindControl = function(control)
 		value:SetAttribute("Max",hi)
 		watchValue(control,value,function(n)
 			control.Rail.Fill.Size = U(math.clamp((n-lo)/(hi-lo),0,1),0,1,0)
-			control.Parent.Value.Text = string.format(format,n)
+			control.Parent.Value.Text = string.format(format,pixels and math.round(n) or n)
 		end)
 		local number = control.Parent.Value
 		if number:IsA("TextBox") then
@@ -1785,7 +1849,7 @@ bindControl = function(control)
 				if typed and typed == typed then
 					value.Value = math.clamp(pixels and math.round(typed) or typed,lo,hi)
 				end
-				number.Text = string.format(format,value.Value)
+				number.Text = string.format(format,pixels and math.round(value.Value) or value.Value)
 			end)
 		end
 		local minus,plus=control.Parent:FindFirstChild("Minus"),control.Parent:FindFirstChild("Plus")
@@ -1886,7 +1950,7 @@ end
 
 local function startLogoMotion()
 	local rabbit = window.TitleBar.Icon
-	listen(runService.PreRender,function()
+	listen(renderSignal,function()
 		if not screen.Enabled or not window.Visible then return end
 		local phase = (os.clock()-sessionStarted)*2*math.pi/.72
 		rabbit.Position = U(0,20,(6+5*math.cos(phase))/44,0)
@@ -1924,7 +1988,7 @@ local function startWatermarkReadings()
 	restart()
 	badge:GetPropertyChangedSignal("Visible"):Connect(restart)
 	badge.time:GetPropertyChangedSignal("Visible"):Connect(updateTimer)
-	listen(runService.PreRender, function(deltaTime)
+	listen(renderSignal, function(deltaTime)
 		if not badge.Visible or deltaTime <= 0 then return end
 		updateTimer()
 		frames = frames + 1
@@ -2172,7 +2236,7 @@ local function startMovementHud()
 		if not hud.Visible then return end
 		local area = bounds()
 		if area.Y<16 or area.X<16 then return end
-		local unit = math.clamp(math.min(area.Y/1080,area.X/1280),.4,1.6)
+		local unit = math.clamp(math.min(area.Y/1080,area.X/1280),.4,1.0)
 		scale.Scale=unit
 		hud.Size=px(math.round(area.X/unit),math.round(area.Y/unit))
 		if speedText.Visible then
@@ -2246,7 +2310,7 @@ local function startMovementHud()
 	end
 	paint(0)
 	local elapsed=0
-	listen(runService.PreRender,function(dt)
+	listen(renderSignal,function(dt)
 		if not hud.Visible then return end
 		elapsed=elapsed+dt
 		if elapsed>=1/60 then paint(elapsed);elapsed=0 end
@@ -2372,7 +2436,7 @@ local function startLocalView(cameraInput)
 	end
 	local drawScope = makeReticle("Scope","custom_scope",true)
 	local drawCross = makeReticle("Crosshair","force_crosshair",false)
-	listen(runService.PreRender,function()
+	listen(renderSignal,function()
 		if not screen.Enabled then return end
 		local elapsed = os.clock()-sessionStarted
 		drawScope(elapsed)
@@ -2504,21 +2568,14 @@ local function startLocalView(cameraInput)
 		end
 		local fov = option("camera_fov") and option("camera_fov_fov") or nil
 		override(camera,"FieldOfViewMode",factor ~= 1 and Enum.FieldOfViewMode.Vertical or nil)
-		local native = setStretch(factor)
-		if not native and factor ~= 1 then
-			-- Keep the forward vector unit length: world-space labels, depth
-			-- testing and texture LOD all depend on the original camera depth.
-			local scaleX,scaleY = math.min(factor,1),math.min(1/factor,1)
-			if scaleY < 1 then
-				local lens = changes[camera] and changes[camera].FieldOfView
-				local current = camera.FieldOfView
-				local original = lens and current == lens.applied and lens.before or current
-				local tangent = math.tan(math.rad(fov or original)*.5)
-				fov = math.deg(2*math.atan(tangent*scaleY))
-			end
-			baseFrame = camera.CFrame
-			camera.CFrame = baseFrame*CFrame.new(0,0,0, scaleX,0,0, 0,scaleY,0, 0,0,1)
-			stretchedFrame = camera.CFrame
+		local ok,native = pcall(setStretch,factor)
+		if not ok then
+			nativeStretch = false
+			pcall(override,camera,"ViewStretch",nil)
+		end
+		if not ok or not native then
+			-- Do not deform the camera basis: it breaks depth and world labels.
+			override(camera,"FieldOfViewMode",nil)
 		end
 		override(camera,"FieldOfView",fov)
 	end
@@ -2678,6 +2735,7 @@ updateBadge()
 screen.Parent = playerGui
 viewportChanged()
 screen:SetAttribute("Mounted",true)
+print("[StrafeOneUI] GUI mounted | "..revision.." | Insert")
 
 local function startOptional(name, callback, ...)
 	local ok, reason = pcall(callback, ...)
@@ -2697,3 +2755,14 @@ for _, old in ipairs(retired) do old:Destroy() end
 startOptional("logo",startLogoMotion)
 startOptional("watermark",startWatermarkReadings)
 startOptional("camera",startLocalView,cameraInput)
+end
+local success,reason = xpcall(startStrafeOne,function(err)
+	if debug and type(debug.traceback)=="function" then
+		return debug.traceback(tostring(err),2)
+	end
+	return tostring(err)
+end)
+if not success then
+	print("[StrafeOneUI] startup failed: "..tostring(reason))
+	warn("[StrafeOneUI] startup failed: "..tostring(reason))
+end
