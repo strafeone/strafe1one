@@ -2447,4 +2447,548 @@ local function startMovementHud()
 		speedText.TextStrokeTransparency=1-.45*alpha
 	end
 	local function paint(dt)
-		speedText.Visible = 
+		speedText.Visible = state.misc_velocity_indicator.Value
+		keys.Visible = state.misc_keystrokes.Value
+		strip.Visible = state.misc_keybind_indicator.Value
+		list.Visible = state.misc_keybind_list.Value
+		practice.Visible = state.misc_practice.Value
+		spectators.Visible = state.misc_spect_list.Value
+		if not speedText.Visible then previousGround,launchSpeed=nil,nil end
+		hud.Visible=speedText.Visible or keys.Visible or strip.Visible or list.Visible or practice.Visible or spectators.Visible
+		if not hud.Visible then return end
+		local area = bounds()
+		if area.Y<16 or area.X<16 then return end
+		local unit = math.clamp(math.min(area.Y/1080,area.X/1280),.4,1.6)
+		scale.Scale=unit
+		hud.Size=px(math.round(area.X/unit),math.round(area.Y/unit))
+		if speedText.Visible then
+			speedText.Position=U(.5,0,1,-speedY.Value)
+			updateSpeed()
+		end
+		if keys.Visible then
+			keys.Position=U(.5,0,1,-keysY.Value)
+			for i,slot in ipairs(strokes) do
+				local label=keys["Key"..i]
+				label.Position=px(((i-1)%3-1)*padding.Value,(math.floor((i-1)/3)-.5)*padding.Value)
+				label.Text=(held[slot[2]] or (slot[3] and held[slot[3]])) and slot[1] or "_"
+				label.TextColor3=state.misc_keystrokes_color_1.Value
+				label.TextTransparency=1-keysAlpha.Value/255
+				label.TextStrokeTransparency=1-.45*keysAlpha.Value/255
+			end
+		end
+		if list.Visible or strip.Visible then
+			strip.Position=U(.5,0,1,-bindY.Value)
+			local rows,letters=0,0
+			for _,act in ipairs(actions) do
+				local active,mode = activeBinding(act)
+				act.active=active
+				if list.Visible then
+					act.row.Visible=active or false
+					if active then
+						act.row.Position=px(10,30+rows*20)
+						local key=act.bind.Value=="None" and "" or bindCaption(act.bind.Value).." "
+						act.row.Detail.Text=key.."["..mode.."]"
+						rows=rows+1
+					end
+				end
+				if strip.Visible and act.label then
+					local target=active and 1 or 0
+					if fade.Value or slide.Value then
+						act.level=math.clamp(act.level+(active and 1 or -1)*dt*8,0,1)
+					else act.level=target end
+					act.label.Visible=act.level>0
+					if act.label.Visible then letters=letters+1 end
+				end
+			end
+			if list.Visible then list.Size=px(190,34+rows*20);placeList() end
+			local index=0
+			if strip.Visible then
+				for _,act in ipairs(actions) do
+					if act.label and act.label.Visible then
+						local phase=act.level
+						local offset=slide.Value and (1-phase)*28 or 0
+						act.label.Position=px((index-(letters-1)/2)*39+offset,0)
+						local lit=act.active and act.bind.Value~="None" and held[act.bind.Value]
+						act.label.TextColor3=lit and state.misc_keybind_indicator_color_2.Value or state.misc_keybind_indicator_color_1.Value
+						local alpha=(lit and bindAlpha2.Value or bindAlpha1.Value)/255*(fade.Value and phase or 1)
+						act.label.TextTransparency=1-alpha
+						act.label.TextStrokeTransparency=1-.45*alpha
+						index=index+1
+					end
+				end
+			end
+		end
+		if practice.Visible then
+			for _,item in ipairs(practiceKeys) do
+				item.line.Detail.Text=bindCaption(item.bind.Value)
+				item.line.Detail.TextColor3=held[item.bind.Value] and activeAccent or theme.normal
+			end
+			placePractice()
+		end
+		if spectators.Visible then placeSpectators() end
+	end
+	for _,option in ipairs({"velocity_indicator","keystrokes","keybind_indicator","keybind_list","practice","spect_list"}) do
+		state["misc_"..option].Changed:Connect(function() paint(0) end)
+	end
+	paint(0)
+	local elapsed=0
+	listen(runService.PreRender,function(dt)
+		if not hud.Visible then return end
+		elapsed=elapsed+dt
+		if elapsed>=1/60 then paint(elapsed);elapsed=0 end
+	end)
+	return keyChanged,clear,cameraInput,resetBindings
+end
+
+local hudInput, clearHudInput, cameraInput
+hudInput, clearHudInput, cameraInput, resetBindings = startMovementHud()
+
+local function startLocalView(cameraInput)
+	local fields = {}
+	for _,entry in ipairs(state:GetChildren()) do
+		local key = entry.Name:match("^visual_local_(.+)$")
+		if key then fields[key] = entry end
+	end
+	local function option(key)
+		return fields[key].Value
+	end
+
+	local overlay = frame(surface,"CameraHUD",origin,full)
+	local cross = frame(overlay,"Crosshair",U(.5,0,.5,0),origin)
+	cross.ZIndex = 2
+	cross.Visible = false
+	for _,side in ipairs({-1,1}) do
+		local offset = side == 1 and 3 or -9
+		frame(cross,"Tick",px(-1,offset),px(2,6),white)
+		frame(cross,"Tick",px(offset,-1),px(6,2),white)
+	end
+	local scope = frame(overlay,"Scope",origin,full)
+	scope.ZIndex = 2
+	scope.Visible = false
+	local horizontal = frame(scope,"Horizontal",U(0,0,.5,0),U(1,0,0,1),white)
+	local vertical = frame(scope,"Vertical",U(.5,0,0,0),U(0,1,1,0),white)
+	local function drawReticle(aiming)
+		scope.Visible = aiming and option("custom_scope")
+		cross.Visible = option("force_crosshair") and not scope.Visible
+		if not scope.Visible then return end
+		horizontal.BackgroundColor3 = option("custom_scope_color_1")
+		vertical.BackgroundColor3 = option("custom_scope_color_2")
+		horizontal.BackgroundTransparency = 1-option("custom_scope_color_1_alpha")/255
+		vertical.BackgroundTransparency = 1-option("custom_scope_color_2_alpha")/255
+	end
+
+	-- Restore only values still owned by this controller. Other camera scripts
+	-- can change their defaults during a respawn or while the menu is hidden.
+	local changes = {}
+	local function override(object,key,desired)
+		local properties = changes[object]
+		local record = properties and properties[key]
+		if desired == nil then
+			if record then
+				if object[key] == record.applied then object[key] = record.before end
+				properties[key] = nil
+			end
+			return
+		end
+		local current = object[key]
+		if record and record.applied == current and record.request == desired then return end
+		if not properties then
+			properties = {}
+			changes[object] = properties
+		end
+		if not record or current ~= record.applied then
+			record = {before=current}
+			properties[key] = record
+		end
+		object[key] = desired
+		record.applied,record.request = object[key],desired
+	end
+	local function restore(object)
+		local properties = changes[object]
+		if not properties then return end
+		for key,record in pairs(properties) do
+			if object[key] == record.applied then object[key] = record.before end
+		end
+		changes[object] = nil
+	end
+
+	local zoom
+	local function pinDistance(distance)
+		if distance > localPlayer.CameraMaxZoomDistance then
+			localPlayer.CameraMaxZoomDistance = distance
+		end
+		localPlayer.CameraMinZoomDistance = distance
+		localPlayer.CameraMaxZoomDistance = distance
+	end
+	local function restoreZoom()
+		if not zoom then return end
+		if localPlayer.CameraMinZoomDistance == zoom.applied and localPlayer.CameraMaxZoomDistance == zoom.applied then
+			pinDistance(zoom.start)
+			localPlayer.CameraMinZoomDistance = zoom.minimum
+			localPlayer.CameraMaxZoomDistance = zoom.maximum
+		end
+		restore(localPlayer)
+		zoom = nil
+	end
+	local function thirdPerson(camera,active,dt)
+		if not active or camera.CameraType == Enum.CameraType.Scriptable then
+			restoreZoom()
+			return false
+		end
+		if not zoom then
+			local minimum,maximum = localPlayer.CameraMinZoomDistance,localPlayer.CameraMaxZoomDistance
+			local distance = (camera.CFrame.Position-camera.Focus.Position).Magnitude
+			zoom = {minimum=minimum,maximum=maximum,start=math.clamp(distance,minimum,maximum)}
+			zoom.distance = zoom.start
+			override(localPlayer,"CameraMode",Enum.CameraMode.Classic)
+		end
+		local target = math.clamp(option("thirdperson_distance")/18,zoom.minimum,zoom.maximum)
+		local step = option("thirdperson_smooth") and 1-math.exp(-12*dt) or 1
+		zoom.distance = zoom.distance+(target-zoom.distance)*step
+		if math.abs(target-zoom.distance) < .01 then zoom.distance = target end
+		if zoom.distance ~= zoom.last then
+			pinDistance(zoom.distance)
+			zoom.applied = localPlayer.CameraMinZoomDistance
+			zoom.last = zoom.distance
+		end
+		return zoom.distance > 1
+	end
+
+	local camera,character
+	local nativeStretch,reverseStretch
+	local baseFrame,stretchedFrame
+	local function clearProjection()
+		if stretchedFrame and camera.CFrame == stretchedFrame then camera.CFrame = baseFrame end
+		baseFrame,stretchedFrame = nil,nil
+	end
+	local function horizontalScale(factor)
+		-- The renderer normalizes basis vectors longer than one. Scale Y and Z
+		-- together for a wider picture, preserving the vertical projection.
+		local depth = math.min(1,1/factor)
+		return CFrame.new(0,0,0, math.min(1,factor),0,0, 0,depth,0, 0,0,depth)
+	end
+	local function applyStretch()
+		local size = camera.ViewportSize
+		if not option("aspect_ratio") or size.Y <= 0 or size.X <= 0 then
+			override(camera,"ViewStretch",nil)
+			override(camera,"FieldOfViewMode",nil)
+			return 1
+		end
+		local factor = size.X/size.Y/option("aspect_ratio_ratio")
+		if nativeStretch == nil then
+			nativeStretch = pcall(function()
+				assert(type(camera.ViewStretch) == "number")
+				camera.ViewStretch = camera.ViewStretch
+			end)
+		end
+		if nativeStretch and factor >= .5 and factor <= 2 then
+			override(camera,"FieldOfViewMode",Enum.FieldOfViewMode.Vertical)
+			local target = reverseStretch and 1/factor or factor
+			override(camera,"ViewStretch",target)
+			-- Some builds expose ViewStretch but keep its value fixed at 1.
+			if math.abs(camera.ViewStretch-target) > .0001 then
+				override(camera,"ViewStretch",nil)
+				override(camera,"FieldOfViewMode",nil)
+				nativeStretch = false
+			elseif reverseStretch == nil and math.abs(factor-1) > .01 then
+				local sample = camera:WorldToViewportPoint(camera.CFrame*Vector3.new(1,1,-10))
+				local width = math.abs(sample.X-size.X/2)
+				local height = math.abs(sample.Y-size.Y/2)
+				reverseStretch = (width-height)*(factor-1) < 0
+				if reverseStretch then override(camera,"ViewStretch",1/factor) end
+			end
+		else
+			override(camera,"ViewStretch",nil)
+			override(camera,"FieldOfViewMode",nil)
+		end
+		if (not nativeStretch or factor < .5 or factor > 2) and factor ~= 1 then
+			-- Older cameras render the horizontal basis scale directly. Remove it
+			-- before the next camera update to keep movement and rotation stable.
+			baseFrame = camera.CFrame
+			camera.CFrame = baseFrame*horizontalScale(factor)
+			stretchedFrame = camera.CFrame
+		end
+		return factor
+	end
+
+	local function fieldOfView(aiming)
+		local fov
+		if aiming and option("scope_fov") then
+			fov = option("scope_fov_fov")
+		elseif option("camera_fov") then
+			fov = option("camera_fov_fov")
+		end
+		override(camera,"FieldOfView",fov)
+	end
+
+	local layer = create("ViewportFrame",overlay,"Viewmodel",{
+		Size=full,Position=origin,BackgroundTransparency=1,BorderSizePixel=0,Visible=false,
+		Ambient=Color3.fromRGB(185,185,185),LightColor=white,LightDirection=Vector3.new(-.35,-1,-.65),
+	})
+	local lens = create("Camera",layer,"Lens",{CFrame=CFrame.new()})
+	layer.CurrentCamera = lens
+	local actorStyle = "local_player_chams_enable_chams"
+	local handStyle = "viewmodel_chams_enable_chams"
+	local itemStyle = "weapon_chams_enable_chams"
+	local materials = {glow=Enum.Material.Neon,flat=Enum.Material.SmoothPlastic}
+	local function appearance(key,hidden)
+		if not option(key) then return end
+		local secondary = hidden and option(key.."_occluded")
+		local swatch = key..(secondary and "_color_2" or "_color_1")
+		local material = option(key..(secondary and "_occluded_material" or "_material"))
+		return option(swatch),materials[material],1-option(swatch.."_alpha")/255
+	end
+
+	-- The transparent layer contains just the local rig. Copy geometry before
+	-- parenting it, discarding scripts, joints, sounds and physical behavior.
+	local function geometry(source)
+		if not source.Archivable then return end
+		local copy = source:Clone()
+		if not copy then return end
+		for _,descendant in ipairs(copy:GetDescendants()) do
+			if not (descendant:IsA("DataModelMesh") or descendant:IsA("SurfaceAppearance")
+				or descendant:IsA("Decal")) then
+				descendant:Destroy()
+			end
+		end
+		copy.Anchored = true
+		copy.CanCollide = false
+		copy.CanTouch = false
+		copy.CanQuery = false
+		copy.LocalTransparencyModifier = 0
+		copy.Parent = layer
+		return copy
+	end
+
+	local armOffsets = {[" Arm"]=0,UpperArm=.65,LowerArm=-.25,Hand=-.95}
+	local function armPose(part)
+		local side = part.Name:match("^Left") and -1 or 1
+		local suffix = part.Name:match("^Left(.+)$") or part.Name:match("^Right(.+)$")
+		local height = armOffsets[suffix]
+		if not height then return end
+		return CFrame.new(.83*side,-.76,-1.26)*CFrame.Angles(0,.22*side,0)
+			*CFrame.Angles(math.rad(107),0,0)*CFrame.new(0,height,0)
+	end
+
+	local function equipped(part)
+		return part:FindFirstAncestorOfClass("Tool") ~= nil
+	end
+	local function findRig()
+		for _,model in ipairs(camera:GetChildren()) do
+			local key = slug(model.Name)
+			if (model:IsA("Model") or model:IsA("Folder")) and
+				(key == "viewmodel" or key == "view_model" or key == "arms" or model:GetAttribute("IsViewmodel")) then
+				return model
+			end
+		end
+	end
+
+	local originals,copies = {},{}
+	local function clearParts()
+		for _,entry in ipairs(originals) do restore(entry.part) end
+		for _,entry in ipairs(copies) do
+			restore(entry.source)
+			entry.copy:Destroy()
+		end
+		originals,copies = {},{}
+		layer.Visible = false
+	end
+	local function mirror(part,pose,style)
+		local copy = geometry(part)
+		if not copy then return end
+		table.insert(copies,{source=part,copy=copy,pose=pose,style=style})
+	end
+	local function rebuild(drawHands,drawBody)
+		clearParts()
+		local rig = (drawHands or option(itemStyle)) and findRig()
+		if rig then
+			for _,part in ipairs(rig:GetDescendants()) do
+				if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+					local style = equipped(part) and itemStyle or handStyle
+					if drawHands then
+						mirror(part,nil,style)
+					elseif style == itemStyle then
+						table.insert(originals,{part=part,style=itemStyle})
+					end
+				end
+			end
+		end
+		local useAvatar = drawHands and #copies == 0
+		if character and (drawBody or useAvatar) then
+			for _,part in ipairs(character:GetDescendants()) do
+				if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+					if drawBody then
+						table.insert(originals,{part=part,style=equipped(part) and itemStyle or actorStyle})
+					end
+					if useAvatar and part.Parent == character then
+						local pose = armPose(part)
+						if pose then mirror(part,pose,handStyle) end
+					end
+				end
+			end
+		end
+	end
+
+	local function shadeBody(fade)
+		for _,entry in ipairs(originals) do
+			local part = entry.part
+			local tint,material,alpha = appearance(entry.style,fade)
+			override(part,"Color",tint)
+			override(part,"Material",material)
+			if fade then alpha = math.max(alpha or 0,.65) end
+			override(part,"LocalTransparencyModifier",alpha and alpha > 0 and alpha or nil)
+		end
+	end
+	local function axes(prefix,unit)
+		if not option(prefix) then return 0,0,0 end
+		return option(prefix.."_x")*unit,option(prefix.."_y")*unit,option(prefix.."_z")*unit
+	end
+	local function drawModel(cameraFrame,factor)
+		layer.Visible = #copies > 0
+		if not layer.Visible then return end
+		lens.FieldOfView = option("viewmodel_fov") and option("viewmodel_fov_fov") or camera.FieldOfView
+		if nativeStretch and not stretchedFrame then
+			override(lens,"ViewStretch",reverseStretch and 1/factor or factor)
+			lens.CFrame = CFrame.new()
+		else
+			override(lens,"ViewStretch",nil)
+			lens.CFrame = horizontalScale(factor)
+		end
+		local offset = CFrame.new(axes("viewmodel_position",.1))
+		local turn = CFrame.Angles(axes("viewmodel_rotation",math.pi/180))
+		local transform = offset*CFrame.new(0,-.6,-1.25)*turn*CFrame.new(0,.6,1.25)
+		for _,entry in ipairs(copies) do
+			local source,copy = entry.source,entry.copy
+			local pose = entry.pose or cameraFrame:ToObjectSpace(source.CFrame)
+			local tint,material,alpha = appearance(entry.style,source.Transparency > .5)
+			copy.CFrame = transform*pose
+			copy.Color = tint or source.Color
+			copy.Material = material or source.Material
+			copy.Transparency = math.max(source.Transparency,alpha or 0)
+			if not entry.pose then override(source,"LocalTransparencyModifier",1) end
+		end
+	end
+
+	local dirty = true
+	local observers = {}
+	local function watchParts(root)
+		if not root then return end
+		local function changed(part)
+			if part:IsA("BasePart") or part:IsA("Model") then dirty = true end
+		end
+		table.insert(observers,root.DescendantAdded:Connect(changed))
+		table.insert(observers,root.DescendantRemoving:Connect(changed))
+	end
+	local function resetView()
+		clearProjection()
+		restoreZoom()
+		if camera then restore(camera) end
+		restore(lens)
+		clearParts()
+		for _,link in ipairs(observers) do link:Disconnect() end
+		observers = {}
+		nativeStretch,reverseStretch = nil,nil
+		camera,character = nil,nil
+		cross.Visible,scope.Visible = false,false
+		dirty = true
+	end
+
+	local hadHands,hadBody
+	fields[itemStyle].Changed:Connect(function() dirty = true end)
+	local function render(dt)
+		local nextCamera = workspace.CurrentCamera
+		if not screen.Enabled or not nextCamera then
+			if camera then resetView() end
+			return
+		end
+		if camera ~= nextCamera or character ~= localPlayer.Character then
+			resetView()
+			camera,character = nextCamera,localPlayer.Character
+			watchParts(camera)
+			watchParts(character)
+		end
+		local aiming,third = cameraInput()
+		local behind = thirdPerson(camera,third,dt)
+		local fade = behind and aiming and option("thirdperson_scoped_alpha")
+		local drawBody = fade or option(actorStyle) or option(itemStyle)
+		local drawHands = not behind and (option("viewmodel_position") or option("viewmodel_rotation")
+			or option("viewmodel_fov") or option(handStyle))
+		if dirty or hadHands ~= drawHands or hadBody ~= drawBody then
+			rebuild(drawHands,drawBody)
+			hadHands,hadBody,dirty = drawHands,drawBody,false
+		end
+		local cameraFrame = camera.CFrame
+		fieldOfView(aiming)
+		local factor = applyStretch()
+		drawReticle(aiming)
+		if drawBody then shadeBody(fade) end
+		if drawHands then drawModel(cameraFrame,factor) end
+	end
+
+	local renderName = "StrafeOneView_"..tostring(sessionStarted)
+	local beforeName = renderName.."_BeforeCamera"
+	runService:BindToRenderStep(beforeName,Enum.RenderPriority.Camera.Value-1,clearProjection)
+	runService:BindToRenderStep(renderName,Enum.RenderPriority.Last.Value-1,render)
+	screen.Destroying:Once(function()
+		runService:UnbindFromRenderStep(beforeName)
+		runService:UnbindFromRenderStep(renderName)
+		resetView()
+	end)
+end
+
+readProfiles()
+
+listen(inputService.InputBegan,function(input, processed)
+	local name = inputName(input)
+	if waitingBind and name then
+		local control = waitingBind
+		if name ~= "Escape" then
+			local key = control:GetAttribute("Key")
+			if name == "Backspace" or name == "Delete" then name = "None" end
+			state[key].Value = name
+		end
+		cancelBinding()
+		return
+	end
+	if pointerInput(input) then
+		local p = input.Position
+		if dropdown and not isInside(dropdown,p) and not isInside(dropdownAnchor,p) then removeDropdown() end
+		if popup and not isInside(popup,p) and not isInside(dropdown,p) and not isInside(popupAnchor,p) then closePopup() end
+	end
+	if inputService:GetFocusedTextBox() then return end
+	if name and not processed then hudInput(name,true) end
+	if name == "Escape" and (popup or dropdown) then closePopup(); return end
+	local menuKey = state.misc_custom_menu_key_bind.Value
+	if not state.misc_custom_menu_key.Value or menuKey == "None" then menuKey = "Insert" end
+	if name == menuKey and not processed then toggleMenu() end
+end)
+listen(inputService.InputChanged,function(input)
+	if not gesture then return end
+	if (gesture.touch and input==gesture.input) or (not gesture.touch and input.UserInputType==Enum.UserInputType.MouseMovement) then
+		gesture.move(input.Position)
+	end
+end)
+listen(inputService.InputEnded,function(input)
+	local name = inputName(input)
+	if name then hudInput(name,false) end
+	if gesture and (input == gesture.input or (not gesture.touch and input.UserInputType==gesture.input.UserInputType)) then
+		gesture = nil
+	end
+end)
+listen(inputService.TextBoxFocused,clearHudInput)
+listen(inputService.WindowFocusReleased,function() gesture=nil; cancelBinding(); clearHudInput() end)
+screen.Destroying:Once(function()
+	for _, link in ipairs(globalLinks) do link:Disconnect() end
+end)
+
+setTab("misc")
+setColors()
+updateBadge()
+updateInventory()
+updateProfiles()
+screen.Parent = playerGui
+viewportChanged()
+startWatermarkReadings()
+screen:SetAttribute("Mounted",true)
+if previous then previous:Destroy() end
+startLocalView(cameraInput)
